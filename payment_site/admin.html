@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>水文绘后台端</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --ink: #1b2733;
+      --ink-2: #4a5a68;
+      --muted: #8a96a0;
+      --line: #e5e8ec;
+      --line-2: #eef0f2;
+      --accent: #1f4e79;
+      --accent-2: #2f6da8;
+      --red: #a8342a;
+      --green: #2f7a5b;
+      --amber: #9a6a1f;
+      --deep: #16283c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      line-height: 1.6; padding-top: 56px; padding-bottom: 70px; -webkit-font-smoothing: antialiased;
+    }
+    .top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: 56px;
+      background: var(--deep); color: #fff; padding: 0 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .top .brand { display: flex; align-items: center; gap: 10px; }
+    .top .dot { width: 22px; height: 22px; border-radius: 4px; background: linear-gradient(135deg,#2f6da8,#1f4e79); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; }
+    .top b { font-size: 16px; letter-spacing: 1px; }
+    .top .tag { font-size: 11px; color: #8fa5ba; letter-spacing: 1px; }
+    .top button { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 4px; padding: 6px 12px; font-size: 13px; }
+    .page { padding: 16px; }
+    .hidden { display: none !important; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+      padding: 15px 16px; display: flex; align-items: baseline; gap: 10px;
+    }
+    .stat b { font-size: 27px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1; }
+    .stat span { font-size: 13px; color: var(--ink-2); }
+    .stat.ok b { color: var(--green); }
+    .stat.warn b { color: var(--amber); }
+    .stat.bad b { color: var(--red); }
+
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; margin-bottom: 12px; }
+    .panel-hd { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line-2); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .panel-hd .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row.end { justify-content: flex-end; }
+    input, select {
+      padding: 9px 10px; border: 1px solid var(--line); border-radius: 5px;
+      font-size: 14px; background: #fff; color: var(--ink); min-width: 0; font-family: inherit;
+    }
+    input:focus, select:focus { outline: 2px solid rgba(31,78,121,.18); border-color: var(--accent-2); }
+    .grow { flex: 1 1 180px; }
+    button {
+      padding: 9px 14px; border: 0; border-radius: 5px; background: var(--accent);
+      color: #fff; font-size: 14px; cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    button:active { transform: translateY(1px); }
+    button.ghost { background: #fff; color: var(--ink-2); border: 1px solid var(--line); }
+    button.ghost:hover { border-color: var(--accent-2); color: var(--accent); }
+    button.danger { background: var(--red); }
+    button.warn { background: var(--amber); }
+    button.ok { background: var(--green); }
+    button.sm { padding: 5px 9px; font-size: 12px; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .kv { color: var(--ink-2); font-size: 13px; }
+    .mono { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 12px; }
+    .chip { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; border: 1px solid transparent; white-space: nowrap; }
+    .chip.on { background: #e6f4ec; color: var(--green); border-color: #c6e6d5; }
+    .chip.off { background: #eef0f2; color: var(--muted); border-color: #e0e4e8; }
+    .chip.ban { background: #fbeceb; color: var(--red); border-color: #f0d2cf; }
+    .chip.warnc { background: #fdf4e3; color: var(--amber); border-color: #f0e0c0; }
+    .chip.use { background: #e9f0f8; color: var(--accent); border-color: #cfdeee; }
+
+    .cards { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .item { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 11px 13px; }
+    .item .l1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item .l1 b { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; }
+    .item .l2 { color: var(--muted); font-size: 12px; margin-top: 4px; word-break: break-all; }
+    .item .acts { margin-top: 9px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .item.sel { border-color: var(--accent-2); box-shadow: 0 0 0 2px rgba(47,109,168,.12); }
+    .item input[type=checkbox] { width: 16px; height: 16px; margin: 0; flex: none; }
+
+    .pager { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 12px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+    .pager button { padding: 5px 11px; font-size: 13px; }
+
+    .tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 58px;
+      background: #fff; border-top: 1px solid var(--line); display: flex;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .tabs button {
+      flex: 1; background: none; color: var(--muted); font-size: 12px; border-radius: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .tabs button .ic { font-size: 17px; line-height: 1; }
+    .tabs button.on { color: var(--accent); font-weight: 700; }
+
+    .mask {
+      position: fixed; inset: 0; z-index: 60; background: rgba(22,40,60,.55);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .mask .box {
+      background: #fff; border-radius: 10px; padding: 24px; width: 100%; max-width: 360px;
+      box-shadow: 0 18px 48px rgba(0,0,0,.22);
+    }
+    .mask .box h3 { margin: 0 0 4px; font-size: 17px; }
+    .mask .box p { margin: 0 0 16px; color: var(--ink-2); font-size: 13px; }
+    .mask .box input { width: 100%; }
+    .mask .box label { display: flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 13px; color: var(--ink-2); cursor: pointer; user-select: none; }
+    .mask .box label input { width: 15px; height: 15px; margin: 0; flex: none; }
+
+    .dialog { background: #fff; border-radius: 10px; padding: 22px; width: 100%; max-width: 420px; box-shadow: 0 18px 48px rgba(0,0,0,.22); }
+    .dialog h3 { margin: 0 0 10px; font-size: 16px; }
+    .dialog input, .dialog textarea { width: 100%; }
+    .dialog textarea { min-height: 72px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; font-family: inherit; font-size: 13px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+      background: rgba(22,40,60,.94); color: #fff; padding: 9px 16px; border-radius: 20px;
+      font-size: 13px; z-index: 80; max-width: 84vw; text-align: center;
+    }
+
+    .trend { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding: 6px 0 0; }
+    .trend .day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .trend .bars { display: flex; gap: 3px; align-items: flex-end; height: 88px; width: 100%; justify-content: center; }
+    .trend .bar { width: 42%; max-width: 16px; border-radius: 3px 3px 0 0; background: var(--accent-2); min-height: 2px; }
+    .trend .bar.c { background: #9fc0dd; }
+    .trend .day small { font-size: 10px; color: var(--muted); }
+    .trend .day em { font-style: normal; font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .legend { font-size: 12px; color: var(--muted); margin-top: 8px; display: flex; gap: 14px; }
+    .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+    .log { border-bottom: 1px solid var(--line-2); padding: 9px 0; font-size: 13px; display: flex; gap: 10px; }
+    .log:last-child { border-bottom: 0; }
+    .log time { color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .log .txt { flex: 1; word-break: break-all; }
+    .log .bad { color: var(--red); }
+    .log .good { color: var(--green); }
+
+    .kvlist { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; }
+    .kvlist dt { color: var(--muted); }
+    .kvlist dd { margin: 0; word-break: break-all; }
+
+    @media (min-width: 760px) {
+      body { padding-bottom: 24px; }
+      .page { padding: 18px 22px; max-width: 1180px; margin: 0 auto; }
+      .stat-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .tabs {
+        position: static; height: auto; border: 0; background: transparent; padding: 14px 22px 0;
+        max-width: 1180px; margin: 0 auto; gap: 8px; flex-wrap: wrap;
+      }
+      .tabs button {
+        flex: 0 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 5px;
+        padding: 8px 18px; flex-direction: row; font-size: 14px;
+      }
+      .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .tabs button .ic { display: none; }
+      .toast { bottom: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><span class="dot">水</span><b>水文绘后台端</b><span class="tag">电脑端 / 手机端 / APP 共用</span></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="tag" id="srvTag" style="font-size:11px;color:#8fa5ba"></span>
+      <button id="logout" class="hidden">退出</button>
+    </div>
+  </div>
+
+  <div id="loginMask" class="mask">
+    <div class="box">
+      <h3>水文绘 · 授权后台</h3>
+      <p>电脑端、手机端与手机 APP 共用这一个服务器，账号密码通用。</p>
+      <div class="row" style="margin-bottom:12px;gap:6px">
+        <button id="tabPwd" class="ghost" type="button">账号密码</button>
+        <button id="tabPhone" class="ghost" type="button">手机号验证</button>
+      </div>
+      <div id="loginPwd">
+        <input type="text" id="username" placeholder="管理员账号" autocomplete="username" value="admin">
+        <input type="password" id="pwd" placeholder="管理密码" autocomplete="current-password" style="margin-top:10px">
+        <label><input type="checkbox" id="remember">记住账号密码</label>
+      </div>
+      <div id="loginPhone" class="hidden">
+        <div class="kv" id="phoneHint" style="margin-bottom:8px"></div>
+        <input type="tel" id="loginPhoneNo" placeholder="已绑定的手机号" inputmode="numeric">
+        <div class="row" style="margin-top:10px;gap:6px">
+          <input id="loginCode" class="grow" type="text" placeholder="验证码" inputmode="numeric">
+          <button id="sendCodeBtn" class="ghost" type="button">获取验证码</button>
+        </div>
+      </div>
+      <div class="row end" style="margin-top:14px"><button id="loginBtn">登录</button></div>
+      <div class="kv" id="loginMsg" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <!-- 概览 -->
+    <div class="page" id="page-overview">
+      <div class="stat-grid" id="stats"></div>
+      <div class="panel" style="margin-top:12px">
+        <div class="panel-hd"><span>近 7 天新增</span><span class="hint">按首次上线 / 卡密激活日期统计</span></div>
+        <div class="trend" id="trend"></div>
+        <div class="legend"><span><i style="background:#2f6da8"></i>新增设备</span><span><i style="background:#9fc0dd"></i>激活卡密</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd"><span>7 天内到期</span><span class="hint">到期前及时续卡，避免客户掉线</span></div>
+        <div id="expiring" class="cards"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd"><span>最近操作</span><span class="hint"><button class="ghost sm" id="goLogs">查看全部</button></span></div>
+        <div id="recent"></div>
+      </div>
+    </div>
+
+    <!-- 设备台账 -->
+    <div class="page hidden" id="page-devices">
+      <div class="panel">
+        <div class="panel-hd"><span>设备台账</span><span class="hint" id="devCount">—</span></div>
+        <div class="row">
+          <input id="devSearch" class="grow" type="search" placeholder="搜索机器码 / IP / 地区 / 主机名 / 卡密">
+          <select id="devState">
+            <option value="">全部状态</option>
+            <option value="online">在线</option>
+            <option value="offline">离线</option>
+            <option value="banned">已停用</option>
+            <option value="normal">正常</option>
+          </select>
+          <select id="devRegion"><option value="">全部地区</option></select>
+        </div>
+        <div class="row end" style="margin-top:10px">
+          <button class="ghost sm" id="devExport">导出 CSV</button>
+          <button class="ghost sm" id="devRefresh">刷新</button>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <button class="warn sm" id="devBanSel">批量停用</button>
+        <button class="ok sm" id="devUnbanSel">批量恢复</button>
+        <span class="kv" id="devSelInfo">已选 0 台</span>
+      </div>
+      <div class="cards" id="deviceList"></div>
+      <div class="pager" id="devPager"></div>
+    </div>
+
+    <!-- 卡密管理 -->
+    <div class="page hidden" id="page-cards">
+      <div class="panel">
+        <div class="panel-hd"><span>生成卡密</span><span class="hint">一次最多 200 张</span></div>
+        <div class="row">
+          <select id="genPlan">
+            <option value="三天">三天</option>
+            <option value="一周">一周</option>
+            <option value="一个月" selected>一个月</option>
+            <option value="一年">一年</option>
+            <option value="永久">永久</option>
+          </select>
+          <input id="genCount" type="number" value="1" min="1" max="200" style="width:74px" placeholder="数量">
+          <input id="genNote" class="grow" type="text" placeholder="备注（可选，如：某某单位 3 台）">
+        </div>
+        <div class="row end" style="margin-top:10px"><button id="genBtn">生成</button></div>
+        <div id="genOut" class="mono" style="margin-top:10px;white-space:pre-wrap;word-break:break-all"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd"><span>卡密列表</span><span class="hint" id="cardCount">—</span></div>
+        <div class="row">
+          <input id="cardSearch" class="grow" type="search" placeholder="搜索卡密 / 机器码 / 备注">
+          <select id="cardStatus">
+            <option value="">全部状态</option>
+            <option value="unused">未使用</option>
+            <option value="used">已激活</option>
+            <option value="void">已作废</option>
+          </select>
+          <select id="cardPlan"><option value="">全部套餐</option></select>
+        </div>
+        <div class="row end" style="margin-top:10px">
+          <button class="ghost sm" id="cardExport">导出 CSV</button>
+          <button class="ghost sm" id="cardRefresh">刷新</button>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <button class="warn sm" id="cardVoidSel">批量作废</button>
+        <button class="ghost sm" id="cardUnbindSel">批量解绑</button>
+        <button class="danger sm" id="cardDelSel">批量删除</button>
+        <span class="kv" id="cardSelInfo">已选 0 张</span>
+      </div>
+      <div class="cards" id="cardList"></div>
+      <div class="pager" id="cardPager"></div>
+    </div>
+
+    <!-- 操作日志 -->
+    <div class="page hidden" id="page-logs">
+      <div class="panel">
+        <div class="panel-hd"><span>操作日志</span><span class="hint">最近 500 条后台操作</span></div>
+        <div class="row end" style="margin-bottom:6px"><button class="ghost sm" id="logRefresh">刷新</button></div>
+        <div id="logList"></div>
+      </div>
+    </div>
+
+    <!-- 设置 -->
+    <div class="page hidden" id="page-settings">
+      <div class="panel">
+        <div class="panel-hd"><span>服务器信息</span><span class="hint">电脑端 / 手机端 / APK 共用</span></div>
+        <dl class="kvlist" id="srvInfo"></dl>
+      </div>
+      <div class="panel">
+        <div class="panel-hd"><span>绑定手机号（用于验证码登录）</span><span class="hint">两端通用</span></div>
+        <div class="kv" id="bindStatus" style="margin-bottom:10px"></div>
+        <div class="row"><input id="bindPhone" type="tel" class="grow" placeholder="11 位手机号" inputmode="numeric"></div>
+        <div class="row" style="margin-top:8px;gap:6px"><input id="bindCode" class="grow" type="text" placeholder="验证码" inputmode="numeric"><button id="bindSendBtn" class="ghost" type="button">获取验证码</button></div>
+        <div class="row end" style="margin-top:10px"><button id="bindBtn" type="button">确认绑定</button><button id="unbindBtn" class="danger" type="button">解绑</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd"><span>修改管理密码</span></div>
+        <div class="row"><input id="pwdOld" type="password" class="grow" placeholder="原密码" autocomplete="current-password"></div>
+        <div class="row" style="margin-top:8px"><input id="pwdNew" type="password" class="grow" placeholder="新密码（至少 6 位）" autocomplete="new-password"></div>
+        <div class="row end" style="margin-top:10px"><button id="pwdBtn">保存新密码</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd"><span>客户端</span></div>
+        <div class="kv" style="line-height:1.9">
+          · 电脑端：<b>水文绘授权后台.exe</b>（原生窗口，数据同样取自本服务器）<br>
+          · 手机端：<b>水文绘后台端.apk</b>（内置后台页面）<br>
+          · 三端共用同一个账号、同一份数据、同一套功能。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="overview" class="on"><span class="ic">▤</span>概览</button>
+    <button data-tab="devices"><span class="ic">▣</span>设备</button>
+    <button data-tab="cards"><span class="ic">▦</span>卡密</button>
+    <button data-tab="logs"><span class="ic">☰</span>日志</button>
+    <button data-tab="settings"><span class="ic">⚙</span>设置</button>
+  </div>
+
+  <div id="dialogMask" class="mask hidden">
+    <div class="dialog">
+      <h3 id="dlgTitle">提示</h3>
+      <div id="dlgBody"></div>
+      <div class="row end" style="margin-top:14px">
+        <button class="ghost" id="dlgCancel">取消</button>
+        <button id="dlgOk">确定</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+<script>
+(function () {
+  "use strict";
+  var CRED_KEY = "hydrocol_admin_cred";
+  var QS = location.search.replace(/^\?/, "");
+  var dialogAction = null;
+  var state = {
+    tab: "overview",
+    dev: {page: 1, size: 20, q: "", sel: {}},
+    card: {page: 1, size: 20, q: "", sel: {}},
+    plans: ["三天", "一周", "一个月", "一年", "永久"]
+  };
+
+  function api(path) {
+    if (!QS) return path;
+    return path + (path.indexOf("?") >= 0 ? "&" : "?") + QS.replace(/^\?/, "");
+  }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function toast(text) {
+    var t = $("toast");
+    t.textContent = text;
+    t.classList.remove("hidden");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.add("hidden"); }, 2400);
+  }
+  function fmt(ts) {
+    if (!ts) return "—";
+    var d = new Date(String(ts).replace("Z", "+08:00"));
+    if (isNaN(d.getTime())) return String(ts).slice(0, 19).replace("T", " ");
+    return d.toLocaleString("zh-CN", {hour12: false});
+  }
+  function ago(ts) {
+    if (!ts) return "—";
+    var d = new Date(String(ts).replace("Z", "+00:00"));
+    if (isNaN(d.getTime())) return "—";
+    var s = Math.max(0, (Date.now() - d.getTime()) / 1000);
+    if (s < 60) return "刚刚";
+    if (s < 3600) return Math.floor(s / 60) + " 分钟前";
+    if (s < 86400) return Math.floor(s / 3600) + " 小时前";
+    return Math.floor(s / 86400) + " 天前";
+  }
+  function isPermanent(plan) {
+    return ["永久", "permanent", "PERMANENT"].indexOf(String(plan || "")) >= 0;
+  }
+  function remaining(plan, expires) {
+    if (isPermanent(plan)) return "永久有效";
+    if (!expires) return "—";
+    var t = new Date(String(expires).replace("Z", "+00:00"));
+    if (isNaN(t.getTime())) return "—";
+    var s = (t.getTime() - Date.now()) / 1000;
+    if (s <= 0) return "已过期";
+    if (s < 3600) return "剩余 " + Math.max(1, Math.floor(s / 60)) + " 分钟";
+    if (s < 86400) return "剩余 " + Math.floor(s / 3600) + " 小时";
+    return "剩余 " + Math.floor(s / 86400 + 1) + " 天";
+  }
+  function req(path, opts) {
+    opts = opts || {};
+    var init = {method: opts.method || "GET", credentials: "include", headers: {}};
+    if (opts.body) {
+      init.headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(opts.body);
+    }
+    return fetch(api(path), init).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401) { showLogin("登录已失效，请重新登录"); throw new Error("unauthorized"); }
+        return j;
+      });
+    });
+  }
+
+  // ---- 记住账号密码 ----
+  function loadCred() { try { var raw = localStorage.getItem(CRED_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+  function saveCred(u, p) { try { localStorage.setItem(CRED_KEY, JSON.stringify({u: u, p: p})); } catch (e) {} }
+  function clearCred() { try { localStorage.removeItem(CRED_KEY); } catch (e) {} }
+  function applySavedCred() {
+    var c = loadCred();
+    if (c && c.u) {
+      $("username").value = c.u;
+      $("pwd").value = c.p || "";
+      $("remember").checked = true;
+    }
+  }
+  function showLogin(msg) {
+    $("loginMask").classList.remove("hidden");
+    $("app").classList.add("hidden");
+    $("logout").classList.add("hidden");
+    if (msg) $("loginMsg").textContent = msg;
+    applySavedCred();
+  }
+  function showApp() {
+    $("loginMask").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("logout").classList.remove("hidden");
+    switchTab(state.tab);
+  }
+
+  // ---- 对话框 ----
+  function confirmDialog(title, bodyHtml, action, okText) {
+    $("dlgTitle").textContent = title;
+    $("dlgBody").innerHTML = bodyHtml;
+    $("dlgOk").textContent = okText || "确定";
+    dialogAction = action;
+    $("dialogMask").classList.remove("hidden");
+    var first = $("dlgBody").querySelector("input,textarea");
+    if (first) first.focus();
+  }
+  $("dlgCancel").onclick = function () { $("dialogMask").classList.add("hidden"); dialogAction = null; };
+  $("dlgOk").onclick = function () {
+    var val = null;
+    var input = $("dlgBody").querySelector("input,textarea");
+    if (input) val = input.value;
+    $("dialogMask").classList.add("hidden");
+    if (dialogAction) dialogAction(val);
+    dialogAction = null;
+  };
+
+  // ---- 登录 ----
+  var loginMode = "pwd";
+  function setLoginMode(mode) {
+    loginMode = mode;
+    var isPwd = mode === "pwd";
+    $("loginPwd").classList.toggle("hidden", !isPwd);
+    $("loginPhone").classList.toggle("hidden", isPwd);
+    $("tabPwd").className = isPwd ? "" : "ghost";
+    $("tabPhone").className = isPwd ? "ghost" : "";
+    $("loginMsg").textContent = "";
+  }
+  $("tabPwd").onclick = function () { setLoginMode("pwd"); };
+  $("tabPhone").onclick = function () { setLoginMode("phone"); };
+
+  function doLogin(username, pwd, auto) {
+    if (!username || !pwd) { toast("请填写账号和密码"); return; }
+    $("loginBtn").disabled = true;
+    req("/api/login", {method: "POST", body: {username: username, password: pwd}})
+      .then(function (res) {
+        if (!res.ok) {
+          $("loginMsg").textContent = res.msg || "登录失败";
+          toast(res.msg || "登录失败");
+          return;
+        }
+        if ($("remember").checked) saveCred(username, pwd); else clearCred();
+        $("loginMsg").textContent = "";
+        showApp();
+        if (auto) toast("已自动登录");
+      }).then(function(){ $("loginBtn").disabled = false; });
+  }
+
+  function doPhoneLogin() {
+    var phone = $("loginPhoneNo").value.trim(), code = $("loginCode").value.trim();
+    if (!phone || !code) { toast("请填写手机号和验证码"); return; }
+    $("loginBtn").disabled = true;
+    req("/api/login/phone", {method: "POST", body: {phone: phone, code: code}})
+      .then(function (res) {
+        if (!res.ok) { $("loginMsg").textContent = res.msg || "登录失败"; toast(res.msg || "登录失败"); return; }
+        $("loginMsg").textContent = ""; clearCred(); showApp();
+      }).then(function(){ $("loginBtn").disabled = false; });
+  }
+  function sendLoginCode() {
+    var phone = $("loginPhoneNo").value.trim();
+    if (!phone) { toast("请先输入已绑定的手机号"); return; }
+    req("/api/phone/send-code", {method: "POST", body: {phone: phone}})
+      .then(function (res) { toast(res.msg || (res.ok ? "验证码已发送" : "发送失败")); });
+  }
+  $("sendCodeBtn").onclick = sendLoginCode;
+  $("loginBtn").onclick = function () {
+    if (loginMode === "phone") doPhoneLogin();
+    else doLogin($("username").value.trim(), $("pwd").value, false);
+  };
+  $("pwd").addEventListener("keydown", function (e) { if (e.key === "Enter") $("loginBtn").click(); });
+  $("username").addEventListener("keydown", function (e) { if (e.key === "Enter") $("pwd").focus(); });
+  $("loginCode").addEventListener("keydown", function (e) { if (e.key === "Enter") $("loginBtn").click(); });
+  $("logout").onclick = function () { req("/api/logout", {method: "POST"}).then(function () { showLogin(""); }); };
+
+  // ---- 标签页 ----
+  function switchTab(name) {
+    state.tab = name;
+    document.querySelectorAll("#tabs button").forEach(function (x) {
+      x.classList.toggle("on", x.dataset.tab === name);
+    });
+    ["overview", "devices", "cards", "logs", "settings"].forEach(function (n) {
+      $("page-" + n).classList.toggle("hidden", n !== name);
+    });
+    if (name === "overview") loadOverview();
+    if (name === "devices") loadDevices();
+    if (name === "cards") loadCards();
+    if (name === "logs") loadLogs();
+    if (name === "settings") loadHealth();
+  }
+  document.querySelectorAll("#tabs button").forEach(function (b) {
+    b.onclick = function () { switchTab(b.dataset.tab); };
+  });
+  $("goLogs").onclick = function () { switchTab("logs"); };
+
+  // ---- 概览 ----
+  function renderTrend(tr) {
+    var max = 1;
+    tr.forEach(function (d) { max = Math.max(max, d.devices || 0, d.cards || 0); });
+    $("trend").innerHTML = tr.map(function (d) {
+      var h1 = Math.max(2, Math.round((d.devices || 0) / max * 76));
+      var h2 = Math.max(2, Math.round((d.cards || 0) / max * 76));
+      return '<div class="day"><div class="bars">' +
+        '<div class="bar" style="height:' + h1 + 'px" title="新增设备 ' + (d.devices || 0) + '"></div>' +
+        '<div class="bar c" style="height:' + h2 + 'px" title="激活卡密 ' + (d.cards || 0) + '"></div>' +
+        '</div><em>' + (d.devices || 0) + " / " + (d.cards || 0) + '</em>' +
+        '<small>' + String(d.date || "").slice(5) + "</small></div>";
+    }).join("");
+  }
+  function renderExpiring(ex) {
+    $("expiring").innerHTML = ex.length ? ex.map(function (c) {
+      return '<div class="item"><div class="l1"><b>' + esc(c.code) + "</b>" +
+        '<span class="chip warnc">' + esc(c.plan) + "</span>" +
+        '<span class="chip ' + (c.days_left <= 1 ? "ban" : "warnc") + '">' +
+        (c.days_left === 0 ? "今天到期" : c.days_left + " 天后到期") + "</span></div>" +
+        '<div class="l2">' + esc(c.expires_at) + "</div></div>";
+    }).join("") : '<div class="kv">近 7 天没有到期的卡密。</div>';
+  }
+  // 旧版服务器不返回 trend / expiring / recent，就自己按设备与卡密算一遍
+  function localExtras() {
+    Promise.all([req("/api/devices?page=1&size=500"), req("/api/cards?page=1&size=500")])
+      .then(function (r) {
+        var devs = (r[0].devices || []), cds = (r[1].cards || []);
+        var days = [], today = new Date();
+        for (var i = 6; i >= 0; i--) {
+          days.push(new Date(today.getTime() - i * 86400000).toISOString().slice(0, 10));
+        }
+        var dm = {}, cm = {};
+        days.forEach(function (d) { dm[d] = 0; cm[d] = 0; });
+        devs.forEach(function (d) {
+          var k = String(d.first_seen || "").slice(0, 10); if (k in dm) dm[k]++;
+        });
+        cds.forEach(function (c) {
+          var k = String(c.activated_at || "").slice(0, 10); if (k in cm) cm[k]++;
+        });
+        renderTrend(days.map(function (d) {
+          return {date: d, devices: dm[d], cards: cm[d]};
+        }));
+        var now = Date.now(), ex = [];
+        cds.forEach(function (c) {
+          if (!c.expires_at) return;
+          var t = new Date(String(c.expires_at).replace("Z", "+08:00"));
+          if (isNaN(t.getTime())) return;
+          var left = Math.floor((t.getTime() - now) / 86400000);
+          if (left >= 0 && left <= 7) {
+            ex.push({code: c.code, plan: c.plan, days_left: left, expires_at: c.expires_at});
+          }
+        });
+        ex.sort(function (a, b) { return a.days_left - b.days_left; });
+        renderExpiring(ex);
+        $("recent").innerHTML = '<div class="kv">服务器未提供操作日志接口（服务端升级后可用）。</div>';
+      });
+  }
+  function loadOverview() {
+    req("/api/overview").then(function (res) {
+      var s = res.stats || {};
+      var cards = [
+        ["设备总数", s.devices || 0, ""],
+        ["当前在线", s.online || 0, "ok"],
+        ["已停用", s.banned || 0, "bad"],
+        ["卡密总数", s.cards || 0, ""],
+        ["未使用", s.unused || 0, ""],
+        ["已激活", s.used || 0, "ok"],
+        ["已作废", s.void || 0, "warn"],
+        ["7 天内到期", s.expiring || 0, (s.expiring ? "warn" : "")]
+      ];
+      $("stats").innerHTML = cards.map(function (c) {
+        return '<div class="stat ' + c[2] + '"><b>' + c[1] + "</b><span>" + c[0] + "</span></div>";
+      }).join("");
+
+      if (res.trend && res.trend.length) {
+        renderTrend(res.trend);
+        renderExpiring(res.expiring || []);
+        renderLogs($("recent"), res.recent || []);
+      } else {
+        localExtras();
+      }
+    });
+  }
+
+  // ---- 日志 ----
+  function renderLogs(box, rows) {
+    if (!rows.length) { box.innerHTML = '<div class="kv">还没有操作记录。</div>'; return; }
+    box.innerHTML = rows.map(function (r) {
+      return '<div class="log"><time>' + fmt(r.ts) + "</time>" +
+        '<div class="txt"><b class="' + (r.ok ? "good" : "bad") + '">' + esc(r.action) + "</b> " +
+        esc(r.detail || "") + (r.ip ? ' <span class="kv">' + esc(r.ip) + "</span>" : "") + "</div></div>";
+    }).join("");
+  }
+  function loadLogs() {
+    req("/api/logs?limit=200").then(function (res) {
+      if (!res || res.logs === undefined) {
+        $("logList").innerHTML = '<div class="kv">服务器未提供操作日志接口（服务端升级后可用）。</div>';
+        return;
+      }
+      renderLogs($("logList"), res.logs || []);
+    });
+  }
+  $("logRefresh").onclick = loadLogs;
+
+  // ---- 设备 ----
+  function devSelIds() { return Object.keys(state.dev.sel).filter(function (k) { return state.dev.sel[k]; }); }
+  function syncDevSelInfo() { $("devSelInfo").textContent = "已选 " + devSelIds().length + " 台"; }
+
+  function loadDevices() {
+    var d = state.dev;
+    var url = "/api/devices?q=" + encodeURIComponent(d.q) +
+      "&state=" + encodeURIComponent($("devState").value) +
+      "&region=" + encodeURIComponent($("devRegion").value) +
+      "&page=" + d.page + "&size=" + d.size;
+    req(url).then(function (res) {
+      var rows = res.devices || [];
+      $("devCount").textContent = "共 " + (res.total != null ? res.total : rows.length) + " 台";
+      if (!rows.length) { $("deviceList").innerHTML = '<div class="kv">没有符合条件的设备。</div>'; }
+      else {
+        $("deviceList").innerHTML = rows.map(function (r) {
+          var st = r.banned ? '<span class="chip ban">已停用</span>'
+            : (r.online ? '<span class="chip on">在线</span>' : '<span class="chip off">离线</span>');
+          var rem = r.card_code ? remaining(r.card_plan, r.card_expires_at) : "未绑定卡密";
+          return '<div class="item' + (state.dev.sel[r.machine_id] ? " sel" : "") + '" data-mid="' + esc(r.machine_id) + '" data-card="' + esc(r.card_code || "") + '">' +
+            '<div class="l1"><input type="checkbox" class="dchk"' + (state.dev.sel[r.machine_id] ? " checked" : "") + ">" +
+            "<b>" + esc(r.machine_id) + "</b>" + st +
+            (r.card_plan ? '<span class="chip use">' + esc(r.card_plan) + "</span>" : "") +
+            '<span class="kv">' + esc(rem) + "</span></div>" +
+            '<div class="l2">' + esc([r.region, r.city, r.isp].filter(Boolean).join(" · ")) +
+            (r.ip ? " · " + esc(r.ip) : "") +
+            (r.hostname ? " · " + esc(r.hostname) : "") +
+            (r.app_version ? " · v" + esc(r.app_version) : "") +
+            " · 用 " + (r.use_count || 0) + " 次 · 最后 " + ago(r.last_seen) + "</div>" +
+            '<div class="acts">' +
+            (r.banned ? '<button class="ghost sm" data-act="unban">恢复</button>'
+                       : '<button class="warn sm" data-act="ban">停用</button>') +
+            (r.card_code ? '<button class="ghost sm" data-act="copy">复制卡密</button>' : "") +
+            '<button class="ghost sm" data-act="detail">详情</button>' +
+            '<button class="danger sm" data-act="deldev">删除</button>' +
+            "</div></div>";
+        }).join("");
+      }
+      var sel = $("devRegion").value;
+      $("devRegion").innerHTML = '<option value="">全部地区</option>' +
+        (res.regions || []).map(function (r) {
+          return '<option value="' + esc(r) + '"' + (r === sel ? " selected" : "") + ">" + esc(r) + "</option>";
+        }).join("");
+      renderPager($("devPager"), res, function (p) { state.dev.page = p; loadDevices(); });
+    });
+  }
+  function renderPager(box, res, cb) {
+    var page = res.page || 1, size = res.size || 20;
+    var total = res.total != null ? res.total : (res.devices || res.cards || []).length;
+    var pages = Math.max(1, Math.ceil(total / size));
+    box.innerHTML = '<button class="ghost" data-p="' + Math.max(1, page - 1) + '">上一页</button>' +
+      "<span>第 " + page + " / " + pages + " 页（共 " + total + " 条）</span>" +
+      '<button class="ghost" data-p="' + Math.min(pages, page + 1) + '">下一页</button>';
+    box.querySelectorAll("button").forEach(function (b) {
+      b.onclick = function () { cb(parseInt(b.dataset.p, 10) || 1); };
+    });
+  }
+  $("deviceList").addEventListener("click", function (ev) {
+    var item = ev.target.closest(".item");
+    if (!item) return;
+    var mid = item.dataset.mid;
+    if (ev.target.classList.contains("dchk")) {
+      state.dev.sel[mid] = ev.target.checked;
+      item.classList.toggle("sel", ev.target.checked);
+      syncDevSelInfo();
+      return;
+    }
+    var act = ev.target.dataset ? ev.target.dataset.act : "";
+    if (act === "ban") {
+      confirmDialog("停用设备", "<p>确认停用 <b>" + esc(mid) + "</b>？停用后该机器无法再使用软件。</p>" +
+        "<input type='text' id='banReason' placeholder='停用原因（可选）' value='未授权使用'>",
+        function (v) {
+          req("/api/device/ban", {method: "POST", body: {machine_id: mid, reason: v}})
+            .then(function (r) { toast(r.ok ? "已停用" : (r.msg || "操作失败")); loadDevices(); });
+        }, "停用");
+    } else if (act === "unban") {
+      req("/api/device/unban", {method: "POST", body: {machine_id: mid}})
+        .then(function (r) { toast(r.ok ? "已恢复使用" : (r.msg || "操作失败")); loadDevices(); });
+    } else if (act === "copy") {
+      var code = item.getAttribute("data-card") || "";
+      if (!code) {
+        var t = item.querySelector(".l1").textContent;
+        code = (t.match(/[A-Z0-9]{6,}-[A-Z0-9]{6,}/) || [""])[0];
+      }
+      copyText(code);
+    } else if (act === "detail") {
+      var t2 = item.querySelector(".l2").textContent;
+      confirmDialog("设备详情", "<p class='mono' style='word-break:break-all'>" + esc(t2) + "</p>", function () {}, "知道了");
+    } else if (act === "deldev") {
+      confirmDialog("删除设备", "<p>确认彻底删除设备 <b>" + esc(mid) + "</b>？<br>将同时清除其封禁记录并解绑占用的卡密，此操作不可恢复。</p>",
+        function () {
+          req("/api/device/delete", {method: "POST", body: {machine_id: mid}})
+            .then(function (r) { toast(r.ok ? "已删除设备" : (r.msg || "删除失败")); loadDevices(); });
+        }, "删除");
+    }
+  });
+  function copyText(t) {
+    if (!t) { toast("没有可复制的内容"); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { toast("已复制"); }, function () { toast("复制失败"); });
+    } else { toast("请手动复制"); }
+  }
+  $("devSearch").addEventListener("input", function () {
+    state.dev.q = this.value.trim();
+    state.dev.page = 1;
+    clearTimeout(window._devT);
+    window._devT = setTimeout(loadDevices, 260);
+  });
+  $("devState").onchange = function () { state.dev.page = 1; loadDevices(); };
+  $("devRegion").onchange = function () { state.dev.page = 1; loadDevices(); };
+  $("devRefresh").onclick = loadDevices;
+  // 导出：优先用服务器生成的 CSV；旧版服务器没有这个接口，就在本地拼一份
+  function saveBlob(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function downloadCSV(name, header, rows) {
+    var lines = [header.join(",")];
+    rows.forEach(function (r) {
+      lines.push(r.map(function (v) {
+        var s = String(v == null ? "" : v);
+        return /[",\n\r]/.test(s) ? ('"' + s.replace(/"/g, '""') + '"') : s;
+      }).join(","));
+    });
+    saveBlob(new Blob(["\ufeff" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}), name);
+  }
+  $("devExport").onclick = function () {
+    var q = "q=" + encodeURIComponent(state.dev.q) +
+      "&state=" + encodeURIComponent($("devState").value) +
+      "&region=" + encodeURIComponent($("devRegion").value);
+    fetch(api("/api/export?type=devices&" + q), {credentials: "include"})
+      .then(function (r) { if (!r.ok) throw new Error("no-export"); return r.blob(); })
+      .then(function (b) { saveBlob(b, "设备台账.csv"); })
+      .catch(function () {
+        req("/api/devices?" + q + "&page=1&size=500").then(function (res) {
+          var rows = (res.devices || []).map(function (d) {
+            return [d.machine_id, d.banned ? "已停用" : (d.online ? "在线" : "离线"),
+              d.region || "", d.city || "", d.isp || "", d.ip || "", d.hostname || "",
+              d.user_name || "", d.app_version || "", d.use_count || 0,
+              d.first_seen || "", d.last_seen || "", d.card_code || "",
+              d.card_plan || "", d.card_expires_at || "", d.ban_reason || ""];
+          });
+          downloadCSV("设备台账.csv",
+            ["机器码", "状态", "省份", "城市", "运营商", "IP", "主机名", "使用者",
+             "版本", "使用次数", "首次上线", "最后上线", "绑定卡密", "套餐",
+             "到期时间", "停用原因"], rows);
+          toast("已在本地生成 CSV");
+        });
+      });
+  };
+  function batchDevices(ids, action, reason) {
+    // 新版服务器一个请求搞定；旧版没有这个接口，就退回逐条调用
+    return req("/api/device/batch", {method: "POST", body: {machine_ids: ids, action: action, reason: reason}})
+      .then(function (r) {
+        if (r && r.total !== undefined) return r;
+        var path = action === "ban" ? "/api/device/ban" : "/api/device/unban";
+        var seq = ids.map(function (id) {
+          var body = action === "ban" ? {machine_id: id, reason: reason} : {machine_id: id};
+          return req(path, {method: "POST", body: body});
+        });
+        return Promise.all(seq).then(function (rs) {
+          var done = rs.filter(function (x) { return x && x.ok; }).length;
+          return {ok: done === ids.length, done: done, failed: ids.slice(done), total: ids.length};
+        });
+      });
+  }
+  $("devBanSel").onclick = function () {
+    var ids = devSelIds();
+    if (!ids.length) { toast("先勾选要停用的设备"); return; }
+    confirmDialog("批量停用", "<p>确认停用选中的 <b>" + ids.length + "</b> 台设备？</p>" +
+      "<input type='text' id='banReason' placeholder='停用原因（可选）' value='批量停用'>",
+      function (v) {
+        batchDevices(ids, "ban", v)
+          .then(function (r) {
+            toast(r.ok ? "已停用 " + (r.done || 0) + " 台" : ("成功 " + (r.done || 0) + " 台，失败 " + ((r.failed || []).length) + " 台"));
+            state.dev.sel = {}; syncDevSelInfo(); loadDevices();
+          });
+      }, "停用");
+  };
+  $("devUnbanSel").onclick = function () {
+    var ids = devSelIds();
+    if (!ids.length) { toast("先勾选要恢复的设备"); return; }
+    batchDevices(ids, "unban")
+      .then(function (r) {
+        toast(r.ok ? "已恢复 " + (r.done || 0) + " 台" : "部分失败");
+        state.dev.sel = {}; syncDevSelInfo(); loadDevices();
+      });
+  };
+
+  // ---- 卡密 ----
+  function cardSelIds() { return Object.keys(state.card.sel).filter(function (k) { return state.card.sel[k]; }); }
+  function syncCardSelInfo() { $("cardSelInfo").textContent = "已选 " + cardSelIds().length + " 张"; }
+
+  function loadCards() {
+    var d = state.card;
+    var url = "/api/cards?q=" + encodeURIComponent(d.q) +
+      "&status=" + encodeURIComponent($("cardStatus").value) +
+      "&plan=" + encodeURIComponent($("cardPlan").value) +
+      "&page=" + d.page + "&size=" + d.size;
+    req(url).then(function (res) {
+      var rows = res.cards || [];
+      $("cardCount").textContent = "共 " + (res.total != null ? res.total : rows.length) + " 张";
+      if (!rows.length) { $("cardList").innerHTML = '<div class="kv">没有符合条件的卡密。</div>'; }
+      else {
+        $("cardList").innerHTML = rows.map(function (c) {
+          var st = c.status === "unused" ? '<span class="chip off">未使用</span>'
+            : (c.status === "void" ? '<span class="chip ban">已作废</span>' : '<span class="chip on">已激活</span>');
+          var rem = c.status === "used" ? remaining(c.plan, c.expires_at) : "";
+          return '<div class="item' + (state.card.sel[c.code] ? " sel" : "") + '" data-code="' + esc(c.code) + '">' +
+            '<div class="l1"><input type="checkbox" class="cchk"' + (state.card.sel[c.code] ? " checked" : "") + ">" +
+            "<b>" + esc(c.code) + "</b>" + st +
+            '<span class="chip use">' + esc(c.plan || "") + "</span>" +
+            (rem ? '<span class="kv">' + esc(rem) + "</span>" : "") + "</div>" +
+            '<div class="l2">' + (c.bound_machine ? "绑定 " + esc(c.bound_machine) : "未绑定") +
+            (c.activated_at ? " · 激活 " + esc(c.activated_at) : "") +
+            (c.expires_at ? " · 到期 " + esc(c.expires_at) : "") +
+            (c.note ? " · " + esc(c.note) : "") + "</div>" +
+            '<div class="acts"><button class="ghost sm" data-act="copy">复制</button>' +
+            '<button class="ghost sm" data-act="unbind">解绑</button>' +
+            '<button class="warn sm" data-act="void">作废</button>' +
+            '<button class="danger sm" data-act="del">删除</button>' +
+            "</div></div>";
+        }).join("");
+      }
+      var sel = $("cardPlan").value;
+      $("cardPlan").innerHTML = '<option value="">全部套餐</option>' +
+        state.plans.map(function (p) {
+          return '<option value="' + esc(p) + '"' + (p === sel ? " selected" : "") + ">" + esc(p) + "</option>";
+        }).join("");
+      renderPager($("cardPager"), res, function (p) { state.card.page = p; loadCards(); });
+    });
+  }
+  $("cardList").addEventListener("click", function (ev) {
+    var item = ev.target.closest(".item");
+    if (!item) return;
+    var code = item.dataset.code;
+    if (ev.target.classList.contains("cchk")) {
+      state.card.sel[code] = ev.target.checked;
+      item.classList.toggle("sel", ev.target.checked);
+      syncCardSelInfo();
+      return;
+    }
+    var act = ev.target.dataset ? ev.target.dataset.act : "";
+    if (act === "copy") { copyText(code); }
+    else if (act === "unbind" || act === "void" || act === "del") {
+      var verb = {unbind: "解绑", void: "作废", del: "删除"}[act];
+      confirmDialog(verb + "卡密", "<p>确认" + verb + " <b>" + esc(code) + "</b>？</p>", function () {
+        req("/api/card/manage", {method: "POST", body: {code: code, action: act}})
+          .then(function (r) { toast(r.ok ? (verb + "成功") : (r.msg || "操作失败")); loadCards(); });
+      }, verb);
+    }
+  });
+  $("cardSearch").addEventListener("input", function () {
+    state.card.q = this.value.trim();
+    state.card.page = 1;
+    clearTimeout(window._cardT);
+    window._cardT = setTimeout(loadCards, 260);
+  });
+  $("cardStatus").onchange = function () { state.card.page = 1; loadCards(); };
+  $("cardPlan").onchange = function () { state.card.page = 1; loadCards(); };
+  $("cardRefresh").onclick = loadCards;
+  $("cardExport").onclick = function () {
+    var q = "q=" + encodeURIComponent(state.card.q) +
+      "&status=" + encodeURIComponent($("cardStatus").value) +
+      "&plan=" + encodeURIComponent($("cardPlan").value);
+    fetch(api("/api/export?type=cards&" + q), {credentials: "include"})
+      .then(function (r) { if (!r.ok) throw new Error("no-export"); return r.blob(); })
+      .then(function (b) { saveBlob(b, "卡密.csv"); })
+      .catch(function () {
+        req("/api/cards?" + q + "&page=1&size=500").then(function (res) {
+          var rows = (res.cards || []).map(function (c) {
+            return [c.code, c.plan || "", c.days || "",
+              (c.status === "unused" ? "未使用" : (c.status === "void" ? "已作废" : "已激活")),
+              c.bound_machine || "", c.bound_user || "",
+              c.activated_at || "", c.expires_at || "", c.note || "", c.created_at || ""];
+          });
+          downloadCSV("卡密.csv",
+            ["卡密", "套餐", "天数", "状态", "绑定机器码", "使用者",
+             "激活时间", "到期时间", "备注", "生成时间"], rows);
+          toast("已在本地生成 CSV");
+        });
+      });
+  };
+  $("genBtn").onclick = function () {
+    var plan = $("genPlan").value;
+    var count = parseInt($("genCount").value, 10) || 1;
+    var note = $("genNote").value.trim();
+    req("/api/card/generate", {method: "POST", body: {plan: plan, count: count, note: note}})
+      .then(function (res) {
+        if (!res.ok) { toast(res.msg || "生成失败"); return; }
+        var codes = res.codes || [];
+        $("genOut").textContent = codes.join("\n");
+        toast("已生成 " + codes.length + " 张卡密");
+        loadCards();
+      });
+  };
+  function batchCards(action, verb) {
+    var codes = cardSelIds();
+    if (!codes.length) { toast("先勾选要处理的卡密"); return; }
+    confirmDialog("批量" + verb, "<p>确认对选中的 <b>" + codes.length + "</b> 张卡密执行「" + verb + "」？</p>", function () {
+      req("/api/card/batch", {method: "POST", body: {codes: codes, action: action}})
+        .then(function (r) {
+          if (r && r.total !== undefined) {
+            toast(r.ok ? ("已" + verb + " " + (r.done || 0) + " 张") : ("成功 " + (r.done || 0) + " 张，失败 " + ((r.failed || []).length) + " 张"));
+          } else {
+            // 旧版服务器：没有批量接口，逐张处理
+            var seq = codes.map(function (c) {
+              return req("/api/card/manage", {method: "POST", body: {code: c, action: action}});
+            });
+            Promise.all(seq).then(function (rs) {
+              var done = rs.filter(function (x) { return x && x.ok; }).length;
+              toast("已" + verb + " " + done + " 张（失败 " + (codes.length - done) + " 张）");
+            });
+          }
+          state.card.sel = {}; syncCardSelInfo(); loadCards();
+        });
+    }, verb);
+  }
+  $("cardVoidSel").onclick = function () { batchCards("void", "作废"); };
+  $("cardUnbindSel").onclick = function () { batchCards("unbind", "解绑"); };
+  $("cardDelSel").onclick = function () { batchCards("delete", "删除"); };
+
+  // ---- 设置 ----
+  function loadHealth() {
+    req("/api/health").then(function (res) {
+      var ver = res.version ? ("v" + res.version) : "早期版本（功能较少）";
+      $("srvInfo").innerHTML =
+        "<dt>服务</dt><dd>" + esc(res.service || "") + "</dd>" +
+        "<dt>版本</dt><dd>" + esc(ver) + "</dd>" +
+        "<dt>运行时间</dt><dd>" + (res.uptime_sec != null ? Math.floor(res.uptime_sec / 60) + " 分钟" : "—") + "</dd>" +
+        "<dt>服务器时间</dt><dd>" + esc(res.server_time || "—") + "</dd>" +
+        "<dt>云数据库</dt><dd>" + (res.cloud === "ok" ? "连接正常" : (res.cloud ? "连接异常" : "—")) + "</dd>" +
+        "<dt>接入客户端</dt><dd>" + esc((res.clients || ["电脑端后台", "手机端后台", "手机 APP(APK)", "网页浏览器"]).join("、")) + "</dd>";
+    });
+  }
+  $("pwdBtn").onclick = function () {
+    var o = $("pwdOld").value, n = $("pwdNew").value;
+    if (!o || !n) { toast("请填写原密码和新密码"); return; }
+    req("/api/password", {method: "POST", body: {old: o, new: n}})
+      .then(function (res) {
+        if (!res || res.ok === false) {
+          toast((res && res.msg) || "当前服务器未提供在线改密接口");
+          return;
+        }
+        toast(res.ok ? "密码已修改" : (res.msg || "修改失败"));
+        if (res.ok) { $("pwdOld").value = ""; $("pwdNew").value = ""; clearCred(); }
+      });
+  };
+
+  // ---- 手机号绑定（设置页）----
+  function loadPhoneStatus() {
+    req("/api/session").then(function (res) {
+      var bound = !!res.phone_bound, masked = res.phone_masked || "";
+      $("phoneHint").textContent = bound ? ("已绑定 " + masked + "，可用验证码登录") : "尚未绑定手机号，请先用账号密码登录后在设置里绑定";
+      $("bindStatus").textContent = bound ? ("已绑定：" + masked) : "尚未绑定手机号";
+    });
+  }
+  $("bindSendBtn").onclick = function () {
+    var phone = $("bindPhone").value.trim();
+    if (!/^1\d{10}$/.test(phone)) { toast("请输入 11 位手机号"); return; }
+    req("/api/phone/send-code", {method: "POST", body: {phone: phone}})
+      .then(function (res) { toast(res.msg || (res.ok ? "验证码已发送" : "发送失败")); });
+  };
+  $("bindBtn").onclick = function () {
+    var phone = $("bindPhone").value.trim(), code = $("bindCode").value.trim();
+    if (!/^1\d{10}$/.test(phone) || !code) { toast("请填写手机号和验证码"); return; }
+    req("/api/phone/bind", {method: "POST", body: {phone: phone, code: code}})
+      .then(function (res) { toast(res.msg || "操作完成"); if (res.ok) { $("bindCode").value = ""; loadPhoneStatus(); } });
+  };
+  $("unbindBtn").onclick = function () {
+    confirmDialog("解绑手机号", "确定解绑？解绑后无法用验证码登录。", function () {
+      req("/api/phone/unbind", {method: "POST", body: {}})
+        .then(function (res) { toast(res.msg || "操作完成"); loadPhoneStatus(); });
+    });
+  };
+  loadPhoneStatus();
+
+  // ---- 启动 ----
+  req("/api/session").then(function (res) {
+    if (res.logged) { showApp(); }
+    else {
+      applySavedCred();
+      var c = loadCred();
+      if (c && c.u && c.p) doLogin(c.u, c.p, true);
+    }
+  });
+})();
+</script>
+</body>
+</html>

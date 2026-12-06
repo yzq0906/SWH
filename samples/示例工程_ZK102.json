@@ -1,0 +1,701 @@
+{
+  "company": "xxx",
+  "title": "xxx建筑用花岗岩矿ZK102水文地质工程地质柱状图",
+  "hole_id": "ZK102",
+  "scale": 200,
+  "x": "xxx",
+  "y": "xxx",
+  "h": "1000.00",
+  "start_date": "2026年4月17日",
+  "end_date": "2026年4月22日",
+  "final_depth": 122.6,
+  "azimuth": "",
+  "dip": "90°",
+  "dia_open": "91",
+  "author": "xxx",
+  "reviewer": "xxx",
+  "drafter": "xxx",
+  "chief": "xxx",
+  "legal": "xxx",
+  "drawing_no": "12",
+  "serial_no": "32",
+  "tb_date": "2026.5",
+  "source": "实地编录",
+  "paper_width": 280.0,
+  "rqd_group": 10,
+  "rqd_axis_max": 0.0,
+  "show_rqd_ticks": true,
+  "layers": [
+    {
+      "bottom_depth": 4.5,
+      "code": "Q4es",
+      "lithology": "第四系残坡积层",
+      "pattern": "eluvium",
+      "bore_dia": "110",
+      "casing": "φ110护壁套管",
+      "description": "褐红色、褐黄色粉质粘土，含石英砂砾及植物根系，结构松散，稍湿，可塑。属孔隙潜水含水层，富水性弱，透水性较差。",
+      "aquifer": "含水层",
+      "aquifer_group": "松散岩类孔隙含水层\n松散软弱岩组",
+      "remark": "孔口段，下 φ110 套管护壁",
+      "top_depth": 0.0,
+      "thickness": 4.5,
+      "top_elev": 1000.0,
+      "bottom_elev": 995.5
+    },
+    {
+      "bottom_depth": 14.0,
+      "code": "γ5",
+      "lithology": "全风化花岗岩",
+      "pattern": "weathered_fully",
+      "bore_dia": "91",
+      "casing": "",
+      "description": "褐黄、灰白色，原岩结构基本破坏，岩芯呈土状、砂状，手捏易碎，遇水易软化崩解；岩芯采取率低，RQD 值小，属极破碎岩体。",
+      "aquifer": "弱含水层",
+      "aquifer_group": "基岩风化裂隙含水层\n较软岩组",
+      "remark": "",
+      "top_depth": 4.5,
+      "thickness": 9.5,
+      "top_elev": 995.5,
+      "bottom_elev": 986.0
+    },
+    {
+      "bottom_depth": 26.5,
+      "code": "γ5",
+      "lithology": "强风化花岗岩",
+      "pattern": "weathered_strong",
+      "bore_dia": "91",
+      "casing": "",
+      "description": "灰白、浅肉红色，中粗粒花岗结构，风化裂隙很发育，裂隙面多见铁锰质浸染，岩芯呈碎块状、短柱状，锤击易碎，岩石质量极差。",
+      "aquifer": "含水层",
+      "aquifer_group": "基岩风化裂隙含水层\n较硬岩组",
+      "remark": "风化裂隙带，为主要含水段",
+      "top_depth": 14.0,
+      "thickness": 12.5,
+      "top_elev": 986.0,
+      "bottom_elev": 973.5
+    },
+    {
+      "bottom_depth": 48.0,
+      "code": "γ5",
+      "lithology": "中风化花岗岩",
+      "pattern": "weathered_mid",
+      "bore_dia": "91",
+      "casing": "",
+      "description": "浅肉红色，中粗粒花岗结构，块状构造，主要矿物为钾长石、斜长石、石英及黑云母；裂隙较发育，岩芯呈短柱状、柱状，锤击声脆，RQD 一般。",
+      "aquifer": "弱含水层",
+      "aquifer_group": "基岩构造裂隙含水层\n较硬岩组",
+      "remark": "",
+      "top_depth": 26.5,
+      "thickness": 21.5,
+      "top_elev": 973.5,
+      "bottom_elev": 952.0
+    },
+    {
+      "bottom_depth": 82.0,
+      "code": "γ5",
+      "lithology": "微风化花岗岩",
+      "pattern": "weathered_slight",
+      "bore_dia": "91",
+      "casing": "",
+      "description": "肉红色，中粗粒花岗结构，岩质坚硬，裂隙不发育，岩芯多呈长柱状，锤击声清脆，RQD 值较高，属较完整岩体。",
+      "aquifer": "隔水层",
+      "aquifer_group": "相对隔水层\n坚硬岩组",
+      "remark": "",
+      "top_depth": 48.0,
+      "thickness": 34.0,
+      "top_elev": 952.0,
+      "bottom_elev": 918.0
+    },
+    {
+      "bottom_depth": 122.6,
+      "code": "γ5",
+      "lithology": "未风化花岗岩",
+      "pattern": "granite",
+      "bore_dia": "91",
+      "casing": "",
+      "description": "肉红色，中粗粒花岗结构，块状构造，岩质新鲜坚硬，裂隙不发育，岩芯呈长柱状，采取率高，RQD 值高，可作建筑用花岗岩矿体。",
+      "aquifer": "隔水层",
+      "aquifer_group": "相对隔水层\n坚硬岩组",
+      "remark": "矿体主要赋存段，质量满足建筑用石料要求",
+      "top_depth": 82.0,
+      "thickness": 40.6,
+      "top_elev": 918.0,
+      "bottom_elev": 877.4
+    }
+  ],
+  "rqd": [
+    {
+      "seq": 1,
+      "depth_from": 4.5,
+      "depth_to": 6.5,
+      "value": 12.0,
+      "group_index": 0,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 2,
+      "depth_from": 6.5,
+      "depth_to": 8.5,
+      "value": 18.0,
+      "group_index": 0,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 3,
+      "depth_from": 8.5,
+      "depth_to": 10.5,
+      "value": 15.0,
+      "group_index": 0,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 4,
+      "depth_from": 10.5,
+      "depth_to": 12.5,
+      "value": 22.0,
+      "group_index": 0,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 5,
+      "depth_from": 12.5,
+      "depth_to": 14.5,
+      "value": 26.0,
+      "group_index": 0,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 6,
+      "depth_from": 14.5,
+      "depth_to": 16.5,
+      "value": 20.0,
+      "group_index": 0,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 7,
+      "depth_from": 16.5,
+      "depth_to": 18.5,
+      "value": 28.0,
+      "group_index": 0,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 8,
+      "depth_from": 18.5,
+      "depth_to": 20.5,
+      "value": 24.0,
+      "group_index": 0,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 9,
+      "depth_from": 20.5,
+      "depth_to": 22.5,
+      "value": 30.0,
+      "group_index": 0,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 10,
+      "depth_from": 22.5,
+      "depth_to": 24.5,
+      "value": 27.0,
+      "group_index": 0,
+      "group_avg": 22.2,
+      "is_group_last": true
+    },
+    {
+      "seq": 11,
+      "depth_from": 24.5,
+      "depth_to": 26.5,
+      "value": 35.0,
+      "group_index": 1,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 12,
+      "depth_from": 26.5,
+      "depth_to": 28.5,
+      "value": 42.0,
+      "group_index": 1,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 13,
+      "depth_from": 28.5,
+      "depth_to": 30.5,
+      "value": 38.0,
+      "group_index": 1,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 14,
+      "depth_from": 30.5,
+      "depth_to": 32.5,
+      "value": 45.0,
+      "group_index": 1,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 15,
+      "depth_from": 32.5,
+      "depth_to": 34.5,
+      "value": 40.0,
+      "group_index": 1,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 16,
+      "depth_from": 34.5,
+      "depth_to": 36.5,
+      "value": 48.0,
+      "group_index": 1,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 17,
+      "depth_from": 36.5,
+      "depth_to": 38.5,
+      "value": 52.0,
+      "group_index": 1,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 18,
+      "depth_from": 38.5,
+      "depth_to": 40.5,
+      "value": 44.0,
+      "group_index": 1,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 19,
+      "depth_from": 40.5,
+      "depth_to": 42.5,
+      "value": 50.0,
+      "group_index": 1,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 20,
+      "depth_from": 42.5,
+      "depth_to": 44.5,
+      "value": 55.0,
+      "group_index": 1,
+      "group_avg": 44.9,
+      "is_group_last": true
+    },
+    {
+      "seq": 21,
+      "depth_from": 44.5,
+      "depth_to": 46.5,
+      "value": 58.0,
+      "group_index": 2,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 22,
+      "depth_from": 46.5,
+      "depth_to": 48.5,
+      "value": 62.0,
+      "group_index": 2,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 23,
+      "depth_from": 48.5,
+      "depth_to": 50.5,
+      "value": 60.0,
+      "group_index": 2,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 24,
+      "depth_from": 50.5,
+      "depth_to": 52.5,
+      "value": 66.0,
+      "group_index": 2,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 25,
+      "depth_from": 52.5,
+      "depth_to": 54.5,
+      "value": 64.0,
+      "group_index": 2,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 26,
+      "depth_from": 54.5,
+      "depth_to": 56.5,
+      "value": 70.0,
+      "group_index": 2,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 27,
+      "depth_from": 56.5,
+      "depth_to": 58.5,
+      "value": 68.0,
+      "group_index": 2,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 28,
+      "depth_from": 58.5,
+      "depth_to": 60.5,
+      "value": 72.0,
+      "group_index": 2,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 29,
+      "depth_from": 60.5,
+      "depth_to": 62.5,
+      "value": 66.0,
+      "group_index": 2,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 30,
+      "depth_from": 62.5,
+      "depth_to": 64.5,
+      "value": 74.0,
+      "group_index": 2,
+      "group_avg": 66.0,
+      "is_group_last": true
+    },
+    {
+      "seq": 31,
+      "depth_from": 64.5,
+      "depth_to": 66.5,
+      "value": 78.0,
+      "group_index": 3,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 32,
+      "depth_from": 66.5,
+      "depth_to": 68.5,
+      "value": 76.0,
+      "group_index": 3,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 33,
+      "depth_from": 68.5,
+      "depth_to": 70.5,
+      "value": 80.0,
+      "group_index": 3,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 34,
+      "depth_from": 70.5,
+      "depth_to": 72.5,
+      "value": 74.0,
+      "group_index": 3,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 35,
+      "depth_from": 72.5,
+      "depth_to": 74.5,
+      "value": 82.0,
+      "group_index": 3,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 36,
+      "depth_from": 74.5,
+      "depth_to": 76.5,
+      "value": 79.0,
+      "group_index": 3,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 37,
+      "depth_from": 76.5,
+      "depth_to": 78.5,
+      "value": 85.0,
+      "group_index": 3,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 38,
+      "depth_from": 78.5,
+      "depth_to": 80.5,
+      "value": 81.0,
+      "group_index": 3,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 39,
+      "depth_from": 80.5,
+      "depth_to": 82.5,
+      "value": 86.0,
+      "group_index": 3,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 40,
+      "depth_from": 82.5,
+      "depth_to": 84.5,
+      "value": 83.0,
+      "group_index": 3,
+      "group_avg": 80.4,
+      "is_group_last": true
+    },
+    {
+      "seq": 41,
+      "depth_from": 84.5,
+      "depth_to": 86.5,
+      "value": 88.0,
+      "group_index": 4,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 42,
+      "depth_from": 86.5,
+      "depth_to": 88.5,
+      "value": 84.0,
+      "group_index": 4,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 43,
+      "depth_from": 88.5,
+      "depth_to": 90.5,
+      "value": 90.0,
+      "group_index": 4,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 44,
+      "depth_from": 90.5,
+      "depth_to": 92.5,
+      "value": 86.0,
+      "group_index": 4,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 45,
+      "depth_from": 92.5,
+      "depth_to": 94.5,
+      "value": 89.0,
+      "group_index": 4,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 46,
+      "depth_from": 94.5,
+      "depth_to": 96.5,
+      "value": 92.0,
+      "group_index": 4,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 47,
+      "depth_from": 96.5,
+      "depth_to": 98.5,
+      "value": 87.0,
+      "group_index": 4,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 48,
+      "depth_from": 98.5,
+      "depth_to": 100.5,
+      "value": 91.0,
+      "group_index": 4,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 49,
+      "depth_from": 100.5,
+      "depth_to": 102.5,
+      "value": 88.0,
+      "group_index": 4,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 50,
+      "depth_from": 102.5,
+      "depth_to": 104.5,
+      "value": 90.0,
+      "group_index": 4,
+      "group_avg": 88.5,
+      "is_group_last": true
+    },
+    {
+      "seq": 51,
+      "depth_from": 104.5,
+      "depth_to": 106.5,
+      "value": 93.0,
+      "group_index": 5,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 52,
+      "depth_from": 106.5,
+      "depth_to": 108.5,
+      "value": 90.0,
+      "group_index": 5,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 53,
+      "depth_from": 108.5,
+      "depth_to": 110.5,
+      "value": 94.0,
+      "group_index": 5,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 54,
+      "depth_from": 110.5,
+      "depth_to": 112.5,
+      "value": 91.0,
+      "group_index": 5,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 55,
+      "depth_from": 112.5,
+      "depth_to": 114.5,
+      "value": 95.0,
+      "group_index": 5,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 56,
+      "depth_from": 114.5,
+      "depth_to": 116.5,
+      "value": 92.0,
+      "group_index": 5,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 57,
+      "depth_from": 116.5,
+      "depth_to": 118.5,
+      "value": 96.0,
+      "group_index": 5,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 58,
+      "depth_from": 118.5,
+      "depth_to": 120.5,
+      "value": 93.0,
+      "group_index": 5,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 59,
+      "depth_from": 120.5,
+      "depth_to": 122.5,
+      "value": 95.0,
+      "group_index": 5,
+      "group_avg": null,
+      "is_group_last": false
+    },
+    {
+      "seq": 60,
+      "depth_from": 122.5,
+      "depth_to": 122.6,
+      "value": 94.0,
+      "group_index": 5,
+      "group_avg": 93.3,
+      "is_group_last": true
+    }
+  ],
+  "samples": [
+    {
+      "no": "Y1",
+      "depth": 12.5,
+      "depth_to": 13.0,
+      "note": "全风化花岗岩"
+    },
+    {
+      "no": "Y2",
+      "depth": 30.0,
+      "depth_to": 30.5,
+      "note": "强风化花岗岩"
+    },
+    {
+      "no": "Y3",
+      "depth": 55.0,
+      "depth_to": 55.5,
+      "note": "中风化花岗岩"
+    },
+    {
+      "no": "Y4",
+      "depth": 88.0,
+      "depth_to": 88.5,
+      "note": "微风化花岗岩"
+    },
+    {
+      "no": "Y5",
+      "depth": 112.0,
+      "depth_to": 112.5,
+      "note": "未风化花岗岩"
+    }
+  ],
+  "extra_note": ""
+}

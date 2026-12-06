@@ -1,0 +1,4 @@
+# 运行依赖（tkinter 为 Python 官方版自带，无需安装）
+ezdxf>=1.0        # DXF 输出
+openpyxl>=3.1     # Excel 模板与导入
+Pillow>=9.0       # 预览渲染 / PNG / PDF

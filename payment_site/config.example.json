@@ -1,0 +1,15 @@
+{
+  "mode": "cloud",
+  "admin_password": "请改为你的管理员密码",
+  "session_secret": "请改为随机密钥",
+  "cloud": {
+    "endpoint": "https://你的云库地址",
+    "access_key": "你的访问密钥"
+  },
+  "pay_note": "卡密有效期自激活当天开始计算，一卡绑定一台电脑。",
+  "contact": {
+    "phone": "你的电话",
+    "wechat": "你的微信"
+  },
+  "plans": {}
+}
