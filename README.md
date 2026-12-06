@@ -2,10 +2,14 @@
 
 ## 官网与下载（在线）
 
-**https://shuiwenhui-site.app.workbuddy.host/?sharecode=5PFT3JGVQ2**
+**GitHub Pages（推荐，无需 sharecode）**：https://yzq0906.github.io/
+
+**WorkBuddy Sites（备用）**：https://shuiwenhui-site.app.workbuddy.host/?sharecode=5PFT3JGVQ2
 
 页面含功能介绍、实机截图、常见问题与 4 个下载项（主程序 / 电脑后台端 / 手机 APK / 使用说明书）。
-链接里的 `sharecode` 必须保留，否则平台会拒绝访问静态文件。
+WorkBuddy 链接里的 `sharecode` 必须保留，否则平台会拒绝访问静态文件。
+
+安装包下载直链（GitHub Releases v2.3）：https://github.com/yzq0906/SWH/releases/tag/v2.3
 
 > 本仓库为**源码备份**：不含真实授权数据库、管理员密码与云库密钥。
 > `payment_site/config.example.json` 是配置模板，部署时复制为 `config.json` 并填入自己的值。
