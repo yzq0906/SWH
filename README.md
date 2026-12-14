@@ -14,13 +14,25 @@ WorkBuddy 链接里的 `sharecode` 必须保留，否则平台会拒绝访问静
 > 本仓库为**源码备份**：不含真实授权数据库、管理员密码与云库密钥。
 > `payment_site/config.example.json` 是配置模板，部署时复制为 `config.json` 并填入自己的值。
 
-### 关于授权服务
+### 关于授权服务与后台
 
 软件的授权校验**直连 WorkBuddy 云库**（`hydrocol/license_client.py` 的 `ENDPOINT`），
-不依赖自建服务器。因此自建服务器到期**不会影响已激活用户的使用**；
-自建服务器（`payment_site/server.py`）只承担官网展示、安装包下载、授权管理后台三件事。
-若要迁移管理后台，另找一处能运行 Python 的环境部署 `server.py`（cloud 模式）即可，
-官网与安装包可继续用上面的静态地址。
+不依赖自建服务器。因此自建服务器到期**不会影响已激活用户的使用**。
+
+后台管理端（电脑 EXE / 手机 APK）也已改为直连云库：
+
+- 电脑端：`tools/cloud_admin.py` 直连云库 REST/RPC，方法签名与原 `ServerClient` 一致；
+- 手机端：`output/_apk_project/assets/cloud_bridge.js` 拦截页面 `/api/*` 请求，
+  经 Android 原生 HTTP 桥（`WbCred.http`）访问云库，APK 内已内置；
+- 因此后台端同样不依赖 `160.202.241.97:8000`，自建服务器到期后继续可用。
+
+云库当前权限边界：设备/卡密的读取、封禁与恢复、卡密生成/作废/解绑、设备备注均可直连完成；
+**删除设备、卡密备注、卡密续期**三项因云库 key 无对应表的 DELETE/UPDATE 权限且无对应函数，
+会返回明确失败提示（原 `server.py` 在 cloud 模式下同样无法真正写回云库）。
+`payment_site/server.py` 与 `admin_proxy/` 仅保留作为历史参考，不再是后台运行依赖。
+
+> 安全提示：直连方案把云库发布 key 与默认管理员密码内置在客户端中（原本也在分发的 EXE 里）。
+> 安装后请尽快在后台「修改密码」，避免公开下载的包被他人用默认密码登录。
 
 ---
 
