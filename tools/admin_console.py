@@ -27,6 +27,14 @@ from datetime import datetime
 from tkinter import ttk
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# 2026-12-14：默认直连 WorkBuddy 云库，不再依赖自建服务器。
+# 若本机配置里显式写了 server 地址（自建服务器），仍保留旧客户端作兼容。
+try:
+    from cloud_admin import CloudDirectClient
+except Exception:
+    CloudDirectClient = None
 
 # Windows 任务栏图标统一（与主程序同一做法，须在窗口创建前设置）
 if sys.platform == "win32":
@@ -458,8 +466,17 @@ class AdminApp(tk.Tk):
         self._enable_scroll(self)
 
         cfg = load_cfg()
-        self.client = ServerClient(cfg.get("server") or DEFAULT_SERVER,
-                                   cfg.get("share") or DEFAULT_SHARE)
+        # 直连云库为主；仅当配置里显式写了自建服务器地址且不是旧的默认值时才回退。
+        # 旧的 DEFAULT_SERVER（160.202.241.97:8000）随服务器到期一并弃用。
+        self._using_direct = True
+        explicit = str(cfg.get("server") or "").strip()
+        if (CloudDirectClient is not None and
+                (not explicit or explicit.rstrip("/") == DEFAULT_SERVER.rstrip("/"))):
+            self.client = CloudDirectClient()
+        else:
+            self.client = ServerClient(explicit or DEFAULT_SERVER,
+                                       cfg.get("share") or DEFAULT_SHARE)
+            self._using_direct = False
         self._last_user = cfg.get("username") or ""
         self._remember = bool(cfg.get("remember"))
         self._last_pwd = cfg.get("password") or ""
@@ -683,7 +700,9 @@ class AdminApp(tk.Tk):
         def work():
             ok, msg, _err = self.client.login(u, p)
             if ok:
-                save_cfg({"server": self.client.base, "share": self.client.share,
+                # 直连模式不落任何服务器地址，避免下次启动误判回退到旧 IP
+                save_cfg({"server": "" if self._using_direct else self.client.base,
+                          "share": self.client.share,
                           "username": u,
                           "password": p if remember else "",
                           "remember": remember})
@@ -1676,13 +1695,13 @@ class AdminApp(tk.Tk):
                              highlightthickness=1)
         note.pack(fill="both", expand=True)
         tk.Label(note, text=(
-            "电脑端后台、网页后台、手机端后台、手机 APP 用的是同一台服务器，"
-            "账号密码通用。\n\n"
-            "· 电脑端：本程序，连服务器后管设备台账与卡密\n"
-            "· 网页后台：浏览器打开后台管理页面\n"
-            "· 手机端后台：APP 内置同一套后台页面\n"
+            "后台端已改为直连云端数据库，与软件激活走同一套服务，"
+            "不再依赖自建服务器，服务器到期不影响使用。\n\n"
+            "· 电脑端：本程序，直连云端管设备台账与卡密\n"
+            "· 手机端后台 / APP：同一套云端数据，账号密码通用\n"
             "· 停用某台机器后，对方下次启动软件就会被拦下\n"
-            "· 所有操作都记在「操作日志」里，服务器上留底"),
+            "· 登录密码、绑定手机、操作日志保存在本机\n"
+            "· 管理密码为本机设置，改密码只在本机生效"),
             bg=CARD, fg="#25313D", justify="left", anchor="nw",
             font=("Microsoft YaHei UI", 10)).pack(fill="both", expand=True)
 
