@@ -17,10 +17,10 @@ for _cand in (os.path.abspath(SPECPATH), os.getcwd(),
 
 a = Analysis(
     [os.path.join(BASE, 'tools', 'admin_console.py')],
-    pathex=[BASE],
+    pathex=[BASE, os.path.join(BASE, 'tools')],
     binaries=[],
     datas=[(os.path.join(BASE, 'assets'), 'assets')],
-    hiddenimports=[],
+    hiddenimports=['cloud_admin'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
