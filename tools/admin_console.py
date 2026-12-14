@@ -838,24 +838,20 @@ class AdminApp(tk.Tk):
         self._nb.pack(fill="both", expand=True, padx=12, pady=(10, 0))
         self._tab_over = tk.Frame(self._nb, bg=CARD)
         self._tab_dev = tk.Frame(self._nb, bg=CARD)
-        self._tab_card = tk.Frame(self._nb, bg=CARD)
         self._tab_log = tk.Frame(self._nb, bg=CARD)
         self._tab_set = tk.Frame(self._nb, bg=CARD)
         self._nb.add(self._tab_over, text="  概览  ")
         self._nb.add(self._tab_dev, text="  设备台账  ")
-        self._nb.add(self._tab_card, text="  卡密管理  ")
         self._nb.add(self._tab_log, text="  操作日志  ")
         self._nb.add(self._tab_set, text="  设置  ")
 
         self._build_overview()
         self._build_device_tab()
-        self._build_card_tab()
         self._build_log_tab()
         self._build_set_tab()
 
         self.after(200, self.refresh_overview)
         self.after(400, self.refresh)
-        self.after(700, self.refresh_cards)
         self.after(1000, self.refresh_logs)
 
     def _header(self):
@@ -884,7 +880,7 @@ class AdminApp(tk.Tk):
         # 左：趋势图
         left = tk.Frame(mid, bg=CARD)
         left.pack(side="left", fill="both", expand=True)
-        tk.Label(left, text="近 7 天：新增设备 / 激活卡密", bg=CARD, fg=INK,
+        tk.Label(left, text="近 7 天：新增设备", bg=CARD, fg=INK,
                  font=("Microsoft YaHei UI", 11, "bold")).pack(anchor="w")
         self._trend_canvas = tk.Canvas(left, bg=CARD, height=210,
                                        highlightthickness=0)
@@ -894,7 +890,7 @@ class AdminApp(tk.Tk):
         right = tk.Frame(mid, bg=CARD, width=380)
         right.pack(side="right", fill="both")
         right.pack_propagate(False)
-        tk.Label(right, text="7 天内到期的卡密", bg=CARD, fg=INK,
+        tk.Label(right, text="最近接入设备", bg=CARD, fg=INK,
                  font=("Microsoft YaHei UI", 11, "bold")).pack(anchor="w")
         self._soon = tk.Listbox(right, font=("Microsoft YaHei UI", 9), bd=0,
                                 highlightthickness=0, bg=CARD, height=7)
@@ -969,24 +965,11 @@ class AdminApp(tk.Tk):
                                           if d.get("online"))),
             "banned": st.get("banned", sum(1 for d in self.devices
                                           if d.get("banned"))),
-            "cards": st.get("cards", len(self.cards)),
-            "unused": st.get("unused", sum(1 for c in self.cards
-                                          if c.get("status") == "unused")),
-            "used": st.get("used", sum(1 for c in self.cards
-                                       if c.get("status") == "used")),
-            "void": st.get("void", sum(1 for c in self.cards
-                                       if c.get("status") == "void")),
         }
-        expiring = self._local_expiring()
-        stats["expiring"] = len(expiring)
         tiles = [("设备总数", stats["devices"], INK),
                  ("在线", stats["online"], OKC),
                  ("已停用", stats["banned"], DANGER),
-                 ("卡密总数", stats["cards"], INK),
-                 ("未使用", stats["unused"], OKC),
-                 ("已激活", stats["used"], ACC),
-                 ("已作废", stats["void"], MUTE),
-                 ("7 天内到期", stats["expiring"], WARNC)]
+                 ("操作记录", len(load_local_logs(100)), MUTE)]
         for c in self._cards_frame.winfo_children():
             c.destroy()
         for i, (name, val, color) in enumerate(tiles):
@@ -1003,11 +986,11 @@ class AdminApp(tk.Tk):
 
         self._draw_trend(self._local_trend())
         self._soon.delete(0, "end")
-        for r in expiring:
-            self._soon.insert("end", "%s　%s　剩 %d 天" % (
-                r.get("code", ""), r.get("plan", ""), r.get("days_left", 0)))
+        for r in (self.devices or [])[:12]:
+            self._soon.insert("end", "%s　%s" % (
+                str(r.get("machine_id") or "")[:16], r.get("region") or ""))
         if not self._soon.get(0, "end"):
-            self._soon.insert("end", "近期没有要到期的卡密")
+            self._soon.insert("end", "暂无设备记录")
         self._recent.delete(0, "end")
         for r in load_local_logs(12)[::-1]:
             self._recent.insert("end", "%s　%s　%s" % (
@@ -1019,8 +1002,8 @@ class AdminApp(tk.Tk):
                 r.get("detail", "")))
         if not self._recent.get(0, "end"):
             self._recent.insert("end", "暂无操作记录")
-        self._stat.configure(text="设备 %s　在线 %s　卡密 %s" % (
-            stats["devices"], stats["online"], stats["cards"]))
+        self._stat.configure(text="设备 %s　在线 %s　已停用 %s" % (
+            stats["devices"], stats["online"], stats["banned"]))
 
     def _draw_trend(self, trend):
         c = self._trend_canvas
@@ -1067,7 +1050,7 @@ class AdminApp(tk.Tk):
                           text=str(r.get("date", ""))[5:], fill=MUTE,
                           font=("Microsoft YaHei UI", 8))
         c.create_text(pad_l + gw, 8, anchor="ne",
-                      text="■ 新增设备　■ 激活卡密", fill=FADE,
+                      text="■ 新增设备", fill=FADE,
                       font=("Microsoft YaHei UI", 8))
 
     # ================================================ 设备台账
@@ -1695,11 +1678,10 @@ class AdminApp(tk.Tk):
                              highlightthickness=1)
         note.pack(fill="both", expand=True)
         tk.Label(note, text=(
-            "后台端已改为直连云端数据库，与软件激活走同一套服务，"
-            "不再依赖自建服务器，服务器到期不影响使用。\n\n"
-            "· 电脑端：本程序，直连云端管设备台账与卡密\n"
+            "后台端直连云端数据库，不再依赖自建服务器。\n\n"
+            "· 卡密系统已移除，软件下载后即可免费使用\n"
+            "· 电脑端：本程序，直连云端查看设备台账\n"
             "· 手机端后台 / APP：同一套云端数据，账号密码通用\n"
-            "· 停用某台机器后，对方下次启动软件就会被拦下\n"
             "· 登录密码、绑定手机、操作日志保存在本机\n"
             "· 管理密码为本机设置，改密码只在本机生效"),
             bg=CARD, fg="#25313D", justify="left", anchor="nw",
@@ -1927,12 +1909,7 @@ class AdminApp(tk.Tk):
             ("状态", "已停用" if d.get("banned") else
              ("在线" if d.get("online") else "离线")),
             ("停用原因", d.get("ban_reason") or "—"),
-            ("卡密", d.get("card_code") or "—"),
-            ("套餐", d.get("card_plan") or "—"),
-            ("激活时间", _fmt(d.get("card_activated_at"))),
-            ("到期时间", _fmt(d.get("card_expires_at"))),
-            ("剩余时间", _remaining_text(d.get("card_expires_at"),
-                                        d.get("card_plan"))),
+            ("备注", d.get("note") or "—"),
             ("省份", d.get("region") or "—"),
             ("城市", d.get("city") or "—"),
             ("运营商", d.get("isp") or "—"),

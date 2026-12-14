@@ -375,7 +375,7 @@ class App(tk.Tk):
         self._apply_data_state()
         self._license_init()
         self.after(120, self.refresh)
-        self.after(1500, self._poll_cloud_badge)
+        # 卡密系统已移除：不再轮询云端授权标识。
 
     # ---------------------------------------------------------------- 样式
     def _fill_screen(self):
@@ -664,7 +664,6 @@ class App(tk.Tk):
         ]))
 
         mb.add_cascade(label="帮助", underline=0, menu=make("help", [
-            ("卡密激活 / 授权信息", self.show_activation),
             ("使用说明书（PDF）", self.open_manual),
             ("使用帮助", self.show_help, "F1"),
             ("操作速查（快捷键）", self.show_help_keys),
@@ -714,49 +713,18 @@ class App(tk.Tk):
 
     # ---------------------------------------------------------------- 授权
     def _license_init(self):
-        """云端授权：状态栏显示 + 后台心跳。
-
-        卡密模式：进入主界面前 main.py 已校验过激活状态；这里只做
-        「上报 + 显示状态 + 定时刷新授权」。心跳放后台线程，不拖慢启动。
-        """
+        """卡密系统已移除：保留兼容客户端，不再签到、心跳或联网校验。"""
         try:
             from . import license_client as LC
-        except Exception:
-            return
-        try:
             c = LC.client(self._license_status)
+            c.online = False
             self._license_client = c
         except Exception:
-            return
-        # 心跳与首次签到都放后台线程，绝不拖慢启动
-        # 立即用本地缓存刷新状态栏剩余时间，不必等网络
+            self._license_client = None
         try:
             self._update_remain_label()
         except Exception:
             pass
-        # 用户 2026-11-18：右下角卡密剩余时间精确到秒 —— 每秒走一次表
-        try:
-            self.after(1000, self._tick_remain_clock)
-        except Exception:
-            pass
-        def boot():
-            # 先用不带归属地查询的签到快速拿到在线/授权状态，
-            # 云端标识能立刻显示；归属地单独后台上报，不拖慢界面。
-            try:
-                c.checkin(with_geo=False)
-                self.after(0, lambda: self._sync_online_badge())
-                c.start_heartbeat()
-            except Exception:
-                pass
-
-        def report_geo():
-            try:
-                c.checkin(with_geo=True)
-            except Exception:
-                pass
-
-        threading.Thread(target=boot, daemon=True).start()
-        threading.Thread(target=report_geo, daemon=True).start()
 
     def _sync_online_badge(self):
         """按授权客户端当前联网状态统一刷新云端标识与授权灯。"""
@@ -771,15 +739,8 @@ class App(tk.Tk):
             pass
 
     def _poll_cloud_badge(self):
-        """定时核对联网状态：网络断开/恢复后云端标识自动隐藏/显示。"""
-        try:
-            self._sync_online_badge()
-        except Exception:
-            pass
-        try:
-            self.after(3000, self._poll_cloud_badge)
-        except Exception:
-            pass
+        """卡密系统已移除：不再轮询云端标识。"""
+        return None
 
     def _update_cloud_badge(self, online: bool):
         """按联网状态显示/隐藏「已接入云端服务器」文字标识。
@@ -854,140 +815,42 @@ class App(tk.Tk):
             pass
 
     def _tick_remain_clock(self):
-        """每秒刷新右下角卡密剩余时间（精确到秒）。"""
-        try:
-            if hasattr(self, "_remain_var"):
-                self._update_remain_label()
-        except Exception:
-            pass
-        try:
-            self.after(1000, self._tick_remain_clock)
-        except Exception:
-            pass
+        """卡密系统已移除：不再调度秒级倒计时。"""
+        return None
 
     def _update_remain_label(self):
-        """刷新状态栏右侧的卡密剩余时间显示（精确到秒）+ 标题栏授权标记。"""
+        """卡密系统已移除：状态栏显示「免费使用」，不再显示倒计时。"""
         try:
-            c = getattr(self, "_license_client", None)
-            if c is None:
-                return
-            info = c.license_info()
-            banned = info.get("banned") == "是"
-            licensed = info.get("licensed") == "是"
-            plan = str(info.get("plan") or "")
-            # 用户 2026-11-18：剩余时间精确到秒（服务器时间基准）
-            precise = ""
-            try:
-                from . import license_client as _LC
-                precise = _LC.remaining_precise(getattr(c, "expires_at", None),
-                                                getattr(c, "plan", ""))
-            except Exception:
-                precise = str(info.get("remaining") or "")
-            if banned:
-                self._remain_var.set("卡密：已停用")
-                self._remain_lbl.configure(fg="#B03A3A")
-                self._draw_lic_dot("#C0392B")
-                self._set_title_lic("已停用")
-            elif licensed and precise:
-                if precise == "永久有效":
-                    self._remain_var.set("卡密：永久有效")
-                else:
-                    self._remain_var.set("卡密剩余：" + precise)
+            if hasattr(self, "_remain_var"):
+                self._remain_var.set("免费使用")
                 self._remain_lbl.configure(fg="#188258")
-                self._draw_lic_dot("#1F8A4C")
-                self._set_title_lic("已授权")
-            else:
-                # 有卡密号但已无剩余时间 → 已过期；连卡密都没有 → 未激活
-                expired = bool(getattr(c, "code", None)) and not precise
-                self._remain_var.set("卡密：已过期" if expired else "卡密：未激活")
-                self._remain_lbl.configure(fg="#B03A3A")
-                self._draw_lic_dot("#C0392B")
-                self._set_title_lic("已过期" if expired else "未激活")
         except Exception:
             pass
 
     def _license_recheck(self) -> bool:
-        """导入/导出前复检：必须联网且有有效卡密，否则禁用。
-
-        软件必须联网使用：断网、未激活、已过期、被停用一律拦住，
-        且授权状态实时以云端为准（防改本机时间/缓存刷时长）。
-        """
-        c = getattr(self, "_license_client", None)
-        if c is None:
-            self._show_no_auth("授权模块未就绪，请重启软件后重试")
-            return False
-        try:
-            # 2026-11-19「导入导出太慢」：用快速复检 —— 后台心跳每 5 分钟
-            # 已同步过云端授权，缓存新鲜时直接放行（秒开），不再每次导出
-            # 都同步等 6~10s 的云端 RPC；缓存过期才会真正联网复核。
-            ok, reason = c.check_access_cached()
-            if ok:
-                return True
-        except Exception as e:
-            reason = str(e)
-        from tkinter import messagebox
-        if c.banned:
-            title = "%s · 已停用" % APP_NAME
-            msg = ("此软件已被停用，无法继续导入/导出。\n\n停用原因：%s\n\n"
-                   "如需恢复，请联系软件提供方。" % (c.ban_reason or "未授权使用"))
-        elif not getattr(c, "online", False) or "网络" in str(reason):
-            title = "%s · 需要联网" % APP_NAME
-            msg = ("本软件必须联网使用，当前无法连接云端服务器。\n\n"
-                   "请检查网络连接后重试。导入/导出功能已暂时禁用。")
-        else:
-            title = "%s · 授权已失效" % APP_NAME
-            msg = ("卡密未激活或已过期，无法继续导入/导出。\n\n"
-                   "请在「帮助 → 卡密激活 / 授权信息」里查看价格详情，"
-                   "联系作者获取卡密后激活。")
-        messagebox.showerror(title, msg, parent=self)
-        return False
+        """卡密系统已移除：导入/导出不再需要授权校验。"""
+        return True
 
     def _show_no_auth(self, detail=""):
-        from tkinter import messagebox
-        messagebox.showerror("%s · 未授权" % APP_NAME,
-                             "导入/导出功能需要有效卡密。\n%s" % detail,
-                             parent=self)
+        """卡密系统已移除：保留接口兼容，不再弹窗。"""
+        return None
 
     def show_activation(self):
-        """帮助菜单：打开卡密激活 / 授权信息窗口。"""
-        try:
-            from . import activation_ui as AU
-            c = getattr(self, "_license_client", None)
-            if c is None:
-                from . import license_client as LC
-                c = LC.client(self._license_status)
-                self._license_client = c
-            AU.open_window(self, c, on_success=lambda: self._on_license_changed())
-        except Exception as e:
-            messagebox.showerror("打开失败", str(e), parent=self)
+        """卡密系统已移除：保留接口兼容。"""
+        from tkinter import messagebox
+        messagebox.showinfo("授权信息", "水文绘已免费开放，无需卡密激活。", parent=self)
 
     def _on_license_changed(self):
-        """激活成功后：刷新状态栏授权与剩余时间。"""
-        try:
-            self._license_status("已授权")
-        except Exception:
-            pass
+        """卡密系统已移除：保留接口兼容。"""
+        return None
 
     def show_purchase(self):
-        """兼容旧调用：购买界面已取消，统一转到卡密激活页（价格详情在此）。"""
+        """卡密系统已移除：保留接口兼容。"""
         self.show_activation()
 
     def show_license_info(self):
-        """帮助菜单：显示当前授权详情。"""
-        from tkinter import messagebox
-        c = getattr(self, "_license_client", None)
-        if c is None:
-            messagebox.showinfo("授权信息", "授权模块未加载。", parent=self)
-            return
-        try:
-            c.checkin()
-        except Exception:
-            pass
-        info = c.license_info()
-        txt = ("套餐：%s\n卡密：%s\n到期：%s\n剩余：%s\n已授权：%s\n已停用：%s" % (
-            info["plan"], info["code"], info["expires_at"],
-            info["remaining"], info["licensed"], info["banned"]))
-        messagebox.showinfo("授权信息", txt, parent=self)
+        """卡密系统已移除：保留接口兼容。"""
+        self.show_activation()
 
     def _build(self):
         self._icons = {}
@@ -1069,9 +932,9 @@ class App(tk.Tk):
         tk.Label(row, textvariable=self.status, bg=C_PANEL, fg=C_TEXT,
                  anchor="w", font=FONT_S).pack(side="left", padx=11, pady=3)
         # 卡密剩余时间（状态栏右侧常驻，精确到秒）
-        self._remain_var = tk.StringVar(value="卡密：未激活")
+        self._remain_var = tk.StringVar(value="免费使用")
         self._remain_lbl = tk.Label(row, textvariable=self._remain_var, bg=C_PANEL,
-                                    fg="#B03A3A", anchor="e", font=FONT_S)
+                                    fg="#188258", anchor="e", font=FONT_S)
         self._remain_lbl.pack(side="right", padx=(2, 8), pady=3)
         # 2026-11-18：右下角授权状态圆点已移除；「已接入云端服务器」按用户
         # 最新要求恢复，但只显示纯文字（不画任何圆点/图标）。
@@ -1672,8 +1535,7 @@ class App(tk.Tk):
         tips = card(wrap, "使用提示")
         tips.pack(fill="x", pady=(12, 0))
         tk.Label(tips,
-                 text="导入 / 导出功能需先激活卡密。\n"
-                      "卡密咨询购买、价格详情请见「帮助 → 卡密激活 / 授权信息」。\n"
+                 text="软件已免费开放，导入 / 导出功能可直接使用。\n"
                       "使用问题、意见反馈：微信 " + WECHAT + "。",
                  bg=CARD, fg=MUTE, font=F(9), anchor="w", justify="left").pack(anchor="w")
 

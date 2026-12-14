@@ -115,26 +115,15 @@
   function allDevices() {
     return Promise.all([
       cloud("GET", "devices", {select: "*", order: "last_seen.desc", limit: "1000"}),
-      cloud("GET", "device_bans", {select: "*", limit: "1000"}),
-      cloud("POST", "rpc/card_list", null, {p_limit: 2000})
+      cloud("GET", "device_bans", {select: "*", limit: "1000"})
     ]).then(function (r) {
       var devs = r[0].ok ? (r[0].data || []) : [];
       var bans = r[1].ok ? (r[1].data || []) : [];
-      var cards = (r[2].ok && r[2].data && r[2].data.cards) ? r[2].data.cards : [];
-      var banMap = {}, cardMap = {}, i, b, c;
+      var banMap = {}, i, b;
       for (i = 0; i < bans.length; i++) { b = bans[i]; banMap[b.machine_id] = b; }
-      for (i = 0; i < cards.length; i++) {
-        c = cards[i];
-        if (!c.bound_machine) continue;
-        var cur = cardMap[c.bound_machine];
-        if (!cur || String(c.expires_at || "") > String(cur.expires_at || "")) {
-          cardMap[c.bound_machine] = c;
-        }
-      }
       var rows = devs.map(function (d) {
         var mid = d.machine_id || "";
         var ban = banMap[mid] || {};
-        var card = cardMap[mid] || {};
         return {
           machine_id: mid,
           banned: !!(ban.banned || d.banned),
@@ -151,11 +140,11 @@
           last_seen: d.last_seen || "",
           online: isOnline(d.last_seen),
           note: d.note || "",
-          card_code: card.code || "",
-          card_plan: card.plan || "",
-          card_activated_at: card.activated_at || "",
-          card_expires_at: card.expires_at || "",
-          card_days: card.days || 0
+          card_code: "",
+          card_plan: "",
+          card_activated_at: "",
+          card_expires_at: "",
+          card_days: 0
         };
       });
       return {ok: r[0].ok, rows: rows, err: r[0].err};
@@ -301,35 +290,21 @@
     }
 
     if (path === "/api/overview") {
-      return Promise.all([allDevices(), allCards()]).then(function (r) {
-        var rows = r[0].rows, cards = r[1].rows;
-        var trend = [];
+      return allDevices().then(function (r) {
+        var rows = r.rows, trend = [];
         for (var i = 6; i >= 0; i--) {
           var d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
           var nd = rows.filter(function (x) { return String(x.first_seen || "").slice(0, 10) === d; }).length;
-          var nc = cards.filter(function (x) { return String(x.activated_at || "").slice(0, 10) === d; }).length;
-          trend.push({date: d, devices: nd, cards: nc});
+          trend.push({date: d, devices: nd});
         }
-        var soon = [];
-        cards.forEach(function (c) {
-          if (!c.expires_at || PERMANENT[c.plan]) return;
-          var left = Math.floor((new Date(String(c.expires_at).replace("Z", "+00:00")).getTime() - Date.now()) / 86400000);
-          if (left >= 0 && left <= 7) soon.push({code: c.code, plan: c.plan, days_left: left, expires_at: c.expires_at});
-        });
-        soon.sort(function (a, b) { return a.days_left - b.days_left; });
         return jsonResponse({
-          ok: r[0].ok, error: r[0].err,
+          ok: r.ok, error: r.err,
           stats: {
             devices: rows.length,
             online: rows.filter(function (x) { return x.online; }).length,
-            banned: rows.filter(function (x) { return x.banned; }).length,
-            cards: cards.length,
-            unused: cards.filter(function (x) { return x.status === "unused"; }).length,
-            used: cards.filter(function (x) { return x.status === "used"; }).length,
-            void: cards.filter(function (x) { return x.status === "void"; }).length,
-            expiring: soon.length
+            banned: rows.filter(function (x) { return x.banned; }).length
           },
-          trend: trend, expiring: soon.slice(0, 20), recent: loadLogs(12)
+          trend: trend, expiring: [], recent: loadLogs(12)
         });
       });
     }
@@ -348,18 +323,8 @@
       });
     }
     if (path === "/api/revenue") {
-      return allCards().then(function (r) {
-        var map = {}, total = 0, activated = 0;
-        r.rows.forEach(function (c) {
-          var k = c.plan || "其它";
-          if (!map[k]) map[k] = {name: k, plan: k, revenue: 0, used: 0};
-          if (c.status === "used") { map[k].used++; activated++; map[k].revenue += (PLAN_DAYS[k] || 30); }
-        });
-        for (var k in map) total += map[k].revenue;
-        var rows = Object.keys(map).map(function (k) { return map[k]; });
-        return jsonResponse({ok: true, total_revenue: total, activated: activated,
-                             total_cards: r.rows.length, rows: rows});
-      });
+      return Promise.resolve(jsonResponse({ok: true, total_revenue: 0,
+                                           activated: 0, total_cards: 0, rows: []}));
     }
     if (path === "/api/devices") {
       return allDevices().then(function (r) {
@@ -373,12 +338,8 @@
       });
     }
     if (path === "/api/cards") {
-      return allCards().then(function (r) {
-        var filtered = filterCards(r.rows, q.q, q.status, q.plan);
-        var pg = paginate(filtered, q.page, q.size);
-        return jsonResponse({ok: r.ok, cards: pg.rows, total: pg.total, page: pg.page,
-                             size: pg.size, error: r.ok ? "" : r.err});
-      });
+      return Promise.resolve(jsonResponse({ok: true, cards: [], total: 0,
+                                           page: q.page, size: q.size, error: ""}));
     }
     if (path === "/api/logs") {
       var logs = loadLogs(parseInt(q.limit || 200, 10));

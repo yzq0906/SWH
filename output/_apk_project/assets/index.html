@@ -221,7 +221,7 @@
     <div class="box">
       <span class="mark" style="width:34px;height:34px;display:block;margin-bottom:14px"><svg viewBox="0 0 24 24" style="width:34px;height:34px;display:block;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M12 2.8c3.1 4.1 5.7 7.4 5.7 10.6A5.7 5.7 0 0 1 12 19.1a5.7 5.7 0 0 1-5.7-5.7C6.3 10.2 8.9 6.9 12 2.8Z"/><path d="M9.6 13.4c0 1.4 1 2.4 2.4 2.4"/></svg></span>
       <h3>授权后台</h3>
-      <p>登录以管理卡密与授权设备</p>
+      <p>登录以查看设备台账</p>
       <div class="row" style="margin-bottom:14px;gap:6px">
         <button id="tabPwd" class="ghost" type="button">账号密码</button>
         <button id="tabPhone" class="ghost" type="button">手机号验证</button>
@@ -251,19 +251,14 @@
       <div class="panel">
         <div class="panel-hd"><span>近 7 天新增</span></div>
         <div class="trend" id="trend"></div>
-        <div class="legend"><span><i style="background:#2c4557"></i>新增设备</span><span><i style="background:#bcc7cf"></i>激活卡密</span></div>
-      </div>
-      <div class="panel">
-        <div class="panel-hd"><span>营收概览</span></div>
-        <div id="revenueSum" class="kv" style="margin-bottom:12px"></div>
-        <div id="revenueList" class="region-grid"></div>
+        <div class="legend"><span><i style="background:#2c4557"></i>新增设备</span></div>
       </div>
       <div class="panel">
         <div class="panel-hd"><span>设备地区分布</span></div>
         <div id="regions" class="region-grid"></div>
       </div>
       <div class="panel">
-        <div class="panel-hd"><span>7 天内到期</span></div>
+        <div class="panel-hd"><span>最近接入设备</span></div>
         <div id="expiring" class="cards"></div>
       </div>
       <div class="panel">
@@ -442,7 +437,6 @@
   <div class="tabs" id="tabs">
     <button data-tab="overview" class="on"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg></span>概览</button>
     <button data-tab="devices"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.6"/><path d="M9 20h6"/><path d="M12 16.5V20"/></svg></span>设备</button>
-    <button data-tab="cards"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg></span>卡密</button>
     <button data-tab="logs"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4.5" cy="6.5" r=".6" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r=".6" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r=".6" fill="currentColor" stroke="none"/></svg></span>日志</button>
     <button data-tab="settings"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span>设置</button>
   </div>
@@ -679,14 +673,12 @@
   // ---- 概览 ----
   function renderTrend(tr) {
     var max = 1;
-    tr.forEach(function (d) { max = Math.max(max, d.devices || 0, d.cards || 0); });
+    tr.forEach(function (d) { max = Math.max(max, d.devices || 0); });
     $("trend").innerHTML = tr.map(function (d) {
       var h1 = Math.max(2, Math.round((d.devices || 0) / max * 76));
-      var h2 = Math.max(2, Math.round((d.cards || 0) / max * 76));
       return '<div class="day"><div class="bars">' +
         '<div class="bar" style="height:' + h1 + 'px" title="新增设备 ' + (d.devices || 0) + '"></div>' +
-        '<div class="bar c" style="height:' + h2 + 'px" title="激活卡密 ' + (d.cards || 0) + '"></div>' +
-        '</div><em>' + (d.devices || 0) + " / " + (d.cards || 0) + '</em>' +
+        '</div><em>' + (d.devices || 0) + '</em>' +
         '<small>' + String(d.date || "").slice(5) + "</small></div>";
     }).join("");
   }
@@ -710,47 +702,31 @@
     });
   }
   function renderExpiring(ex) {
-    $("expiring").innerHTML = ex.length ? ex.map(function (c) {
-      return '<div class="item"><div class="l1"><b>' + esc(c.code) + "</b>" +
-        '<span class="chip warnc">' + esc(c.plan) + "</span>" +
-        '<span class="chip ' + (c.days_left <= 1 ? "ban" : "warnc") + '">' +
-        (c.days_left === 0 ? "今天到期" : c.days_left + " 天后到期") + "</span></div>" +
-        '<div class="l2">' + esc(c.expires_at) + "</div></div>";
-    }).join("") : '<div class="kv">近 7 天没有到期的卡密。</div>';
+    $("expiring").innerHTML = ex.length ? ex.slice(0, 8).map(function (d) {
+      return '<div class="item"><div class="l1"><b>' + esc(String(d.machine_id || "").slice(0, 16)) + "</b>" +
+        '<span class="chip">' + esc(d.region || "未知地区") + "</span>" +
+        '<span class="chip">' + esc(d.city || "") + "</span></div>" +
+        '<div class="l2">' + esc(String(d.last_seen || "").slice(0, 19)) + "</div></div>";
+    }).join("") : '<div class="kv">暂无设备记录。</div>';
   }
   // 旧版服务器不返回 trend / expiring / recent，就自己按设备与卡密算一遍
   function localExtras() {
-    Promise.all([req("/api/devices?page=1&size=500"), req("/api/cards?page=1&size=500")])
-      .then(function (r) {
-        var devs = (r[0].devices || []), cds = (r[1].cards || []);
+    req("/api/devices?page=1&size=500").then(function (r) {
+        var devs = (r.devices || []);
         var days = [], today = new Date();
         for (var i = 6; i >= 0; i--) {
           days.push(new Date(today.getTime() - i * 86400000).toISOString().slice(0, 10));
         }
-        var dm = {}, cm = {};
-        days.forEach(function (d) { dm[d] = 0; cm[d] = 0; });
+        var dm = {};
+        days.forEach(function (d) { dm[d] = 0; });
         devs.forEach(function (d) {
           var k = String(d.first_seen || "").slice(0, 10); if (k in dm) dm[k]++;
         });
-        cds.forEach(function (c) {
-          var k = String(c.activated_at || "").slice(0, 10); if (k in cm) cm[k]++;
-        });
         renderTrend(days.map(function (d) {
-          return {date: d, devices: dm[d], cards: cm[d]};
+          return {date: d, devices: dm[d]};
         }));
-        var now = Date.now(), ex = [];
-        cds.forEach(function (c) {
-          if (!c.expires_at) return;
-          var t = new Date(String(c.expires_at).replace("Z", "+08:00"));
-          if (isNaN(t.getTime())) return;
-          var left = Math.floor((t.getTime() - now) / 86400000);
-          if (left >= 0 && left <= 7) {
-            ex.push({code: c.code, plan: c.plan, days_left: left, expires_at: c.expires_at});
-          }
-        });
-        ex.sort(function (a, b) { return a.days_left - b.days_left; });
-        renderExpiring(ex);
-        $("recent").innerHTML = '<div class="kv">服务器未提供操作日志接口（服务端升级后可用）。</div>';
+        renderExpiring(devs.slice(0, 8));
+        $("recent").innerHTML = '<div class="kv">暂无操作记录。</div>';
       });
   }
   function loadOverview() {
@@ -759,12 +735,7 @@
       var cards = [
         ["设备总数", s.devices || 0, ""],
         ["当前在线", s.online || 0, "ok"],
-        ["已停用", s.banned || 0, "bad"],
-        ["卡密总数", s.cards || 0, ""],
-        ["未使用", s.unused || 0, ""],
-        ["已激活", s.used || 0, "ok"],
-        ["已作废", s.void || 0, "warn"],
-        ["7 天内到期", s.expiring || 0, (s.expiring ? "warn" : "")]
+        ["已停用", s.banned || 0, "bad"]
       ];
       $("stats").innerHTML = cards.map(function (c) {
         return '<div class="stat ' + c[2] + '"><span>' + c[0] + "</span><b>" + c[1] + "</b></div>";
@@ -778,7 +749,6 @@
         localExtras();
       }
       loadRegions();
-      loadRevenue();
     });
   }
 
