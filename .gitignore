@@ -7,5 +7,7 @@ dist/
 admin_state.json
 admin_logs.jsonl
 payment_site/config.json
-output/
+output/*
+!output/_apk_project/
+!output/_apk_project/**
 _publish_site/
